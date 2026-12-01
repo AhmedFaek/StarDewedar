@@ -21,7 +21,6 @@ import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import Icon from '../shared/Icon'
 import { api } from '../../utils/api'
 import { isLoggedIn } from '../../utils/auth'
-import { validateUploadFile } from '../../utils/fileValidation'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
@@ -76,18 +75,8 @@ export default function VisitFormSection({ visible = true }) {
     }))
   }
 
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files?.[0]
-    if (selectedFile) {
-      const { valid } = validateUploadFile(selectedFile, t)
-      if (!valid) {
-        setFile(null)
-        return
-      }
-      setFile(selectedFile)
-    } else {
-      setFile(null)
-    }
+  const handleFilesChange = (nextFiles) => {
+    setFile(nextFiles[0] || null)
   }
 
   useEffect(() => {
@@ -328,9 +317,12 @@ export default function VisitFormSection({ visible = true }) {
               />
               <FileUploadField
                 key={fileUploadKey}
+                id="visit-file-upload"
                 label={t('requestVisit.fileUpload')}
                 name="file"
-                onChange={handleFileChange}
+                files={file ? [file] : []}
+                onFilesChange={handleFilesChange}
+                disabled={isSubmitting}
               />
             </div>
           </div>
