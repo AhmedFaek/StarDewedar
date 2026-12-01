@@ -1,25 +1,36 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import Icon from '../shared/Icon'
 import InputField from '../forms/InputField'
 import TextAreaField from '../forms/TextAreaField'
 import FileUploadField from '../forms/FileUploadField'
-import SelectField from '../forms/SelectField'
-import SubmitButton from '../forms/SubmitButton'
+import SearchableSelect from '../forms/SearchableSelect'
+import SectionHeader from '../forms/SectionHeader'
+import FormStepper from '../forms/FormStepper'
+import SubmitBar from '../forms/SubmitBar'
+import SuccessState from '../forms/SuccessState'
 import EmailSuggestion from '../forms/EmailSuggestion'
-import TurnstileRecovery from '../forms/TurnstileRecovery'
-import PrivacyNotice from '../shared/PrivacyNotice'
 import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import { api } from '../../utils/api'
 import { isLoggedIn } from '../../utils/auth'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
+import { useNotification } from '../../hooks/useNotification.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
 import { resolveUiLanguage } from '../../utils/language'
 
-export default function QuoteForm({ productId = null, visible = true }) {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export default function QuoteForm({
+  productId = null,
+  visible = true,
+  sharedContact = null,
+  onSharedContactChange = null,
+}) {
   const { t, i18n } = useTranslation()
   const lang = resolveUiLanguage(i18n.language)
+  const { showSuccess, showError } = useNotification()
+  const formRef = useRef(null)
+
   const [products, setProducts] = useState([])
   const [formData, setFormData] = useState({
     first_name: '',
@@ -31,37 +42,52 @@ export default function QuoteForm({ productId = null, visible = true }) {
     details: '',
     file_url: null,
   })
-
+  const [prefilled, setPrefilled] = useState({ first_name: false, last_name: false, email: false, phone: false })
   const [errors, setErrors] = useState({})
   const [fileUploadKey, setFileUploadKey] = useState(0)
+  const [draftSaved, setDraftSaved] = useState(false)
+  const [submittedData, setSubmittedData] = useState(null)
 
-  // Turnstile state — null means not yet verified
   const [turnstileToken, setTurnstileToken] = useState(null)
   const turnstileRef = useRef(null)
   const honeypotRef = useRef(null)
   const { getElapsedMs, reset: resetElapsedTime } = useFormElapsedTime({ visible })
   const [unknownOutcome, setUnknownOutcome] = useState(false)
 
-  const validate = () => {
-    const e = {}
-    if (!formData.first_name.trim() || formData.first_name.trim().length < 2)
-      e.first_name = t('contact.validation.minChars', { n: 2 })
-    if (!formData.last_name.trim() || formData.last_name.trim().length < 2)
-      e.last_name = t('contact.validation.minChars', { n: 2 })
-    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
-      e.email = t('contact.validation.invalidEmail')
-    if (!isValidEgyptianPhoneNumber(formData.phone))
-      e.phone = t('phone.invalid')
-    if (!formData.details.trim() || formData.details.trim().length < 5)
-      e.details = t('requestQuote.validation.detailsMin', { n: 5 })
-    return e
-  }
+  // Sync shared contact fields when switching between forms
+  useEffect(() => {
+    if (!sharedContact) return
+    setFormData((prev) => {
+      const next = { ...prev }
+      let changed = false
+      if (!prev.email && sharedContact.email) {
+        next.email = sharedContact.email
+        changed = true
+      }
+      if (!prev.phone && sharedContact.phone) {
+        next.phone = sharedContact.phone
+        changed = true
+      }
+      if (!prev.first_name && sharedContact.fullName) {
+        const parts = sharedContact.fullName.trim().split(/\s+/)
+        if (parts[0]) {
+          next.first_name = parts[0]
+          changed = true
+        }
+        if (!prev.last_name && parts.slice(1).join(' ')) {
+          next.last_name = parts.slice(1).join(' ')
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+  }, [sharedContact])
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await api.getProducts()
-        setProducts(data)
+        setProducts(data || [])
       } catch (error) {
         console.error('Error fetching products:', error)
       }
@@ -73,14 +99,21 @@ export default function QuoteForm({ productId = null, visible = true }) {
     if (!isLoggedIn()) return
     api.getMe()
       .then((user) => {
-        const parts = (user.name || '').split(' ')
+        if (!user) return
+        const parts = (user.name || '').trim().split(/\s+/)
         setFormData((prev) => ({
           ...prev,
           first_name: parts[0] || prev.first_name,
-          last_name: parts[1] || prev.last_name,
+          last_name: parts.slice(1).join(' ') || prev.last_name,
           email: user.email || prev.email,
           phone: user.phone_number || prev.phone,
         }))
+        setPrefilled({
+          first_name: Boolean(parts[0]),
+          last_name: Boolean(parts.slice(1).join(' ')),
+          email: Boolean(user.email),
+          phone: Boolean(user.phone_number),
+        })
       })
       .catch(() => {})
   }, [])
@@ -91,15 +124,59 @@ export default function QuoteForm({ productId = null, visible = true }) {
     }
   }, [productId])
 
+  const validateField = (name, value) => {
+    const str = String(value ?? '').trim()
+    switch (name) {
+      case 'first_name':
+        return str.length < 2 ? t('contact.validation.minChars', { n: 2 }) : ''
+      case 'last_name':
+        return str.length < 2 ? t('contact.validation.minChars', { n: 2 }) : ''
+      case 'email':
+        return !str || !EMAIL_REGEX.test(str) ? t('contact.validation.invalidEmail') : ''
+      case 'phone':
+        return !isValidEgyptianPhoneNumber(str) ? t('phone.invalid') : ''
+      case 'details':
+        return str.length < 5 ? t('requestQuote.validation.detailsMin', { n: 5 }) : ''
+      default:
+        return ''
+    }
+  }
+
+  const validate = () => {
+    const e = {}
+    for (const field of ['first_name', 'last_name', 'email', 'phone', 'details']) {
+      const msg = validateField(field, formData[field])
+      if (msg) e[field] = msg
+    }
+    return e
+  }
+
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
+    setDraftSaved(false)
+    setFormData((prev) => {
+      const next = { ...prev, [name]: value }
+      if (onSharedContactChange && (name === 'email' || name === 'first_name' || name === 'last_name')) {
+        onSharedContactChange({
+          email: name === 'email' ? value : next.email,
+          fullName: `${next.first_name} ${next.last_name}`.trim(),
+        })
+      }
+      return next
+    })
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }))
+    }
+  }
+
+  const handleFieldBlur = (name) => () => {
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, formData[name]) }))
   }
 
   const applyEmailSuggestion = (email) => {
     setFormData((prev) => ({ ...prev, email }))
     setErrors((prev) => ({ ...prev, email: '' }))
+    onSharedContactChange?.({ email })
   }
 
   const handlePhoneChange = (e) => {
@@ -108,23 +185,44 @@ export default function QuoteForm({ productId = null, visible = true }) {
       setErrors((prev) => ({ ...prev, phone: t('phone.invalid') }))
       return
     }
+    setDraftSaved(false)
     setFormData((prev) => ({ ...prev, phone: value }))
-    setErrors((prev) => ({
-      ...prev,
-      phone: value && !isValidEgyptianPhoneNumber(value) ? t('phone.invalid') : '',
-    }))
+    onSharedContactChange?.({ phone: value })
+    if (errors.phone) {
+      setErrors((prev) => ({ ...prev, phone: validateField('phone', value) }))
+    }
   }
 
   const handleFilesChange = (nextFiles) => {
+    setDraftSaved(false)
     const nextFile = nextFiles[0] || null
     setFormData((prev) => ({ ...prev, file_url: nextFile }))
   }
 
-  // Reset Turnstile widget (called after success or failure requiring re-verification)
+  const appendScopeHint = (hintText) => {
+    setFormData((prev) => {
+      const current = prev.details.trim()
+      const addition = `${hintText}: `
+      const next = current ? `${prev.details}\n${addition}` : addition
+      return { ...prev, details: next.slice(0, 1000) }
+    })
+  }
+
   const resetTurnstile = () => {
     setTurnstileToken(null)
     turnstileRef.current?.reset()
   }
+
+  const productOptions = useMemo(
+    () => [
+      ...products.map((p) => ({
+        value: p.id,
+        label: lang === 'ar' ? p.name_ar : p.name_en,
+      })),
+      { value: 'custom', label: t('requestQuote.customProduct') },
+    ],
+    [products, lang, t]
+  )
 
   const { isSubmitting, handleSubmit: submitForm } = useFormSubmit({
     onSubmit: () => {
@@ -149,7 +247,20 @@ export default function QuoteForm({ productId = null, visible = true }) {
       return api.sendQuoteRequest(formDataToSend, turnstileToken, getElapsedMs())
     },
     successMessage: t('notifications.quoteSuccess'),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      const selectedProductLabel =
+        productOptions.find((p) => String(p.value) === String(formData.product_id))?.label ||
+        formData.custom_product_name ||
+        t('requestQuote.customProduct')
+
+      setSubmittedData({
+        referenceId: result?.data?.id || result?.id || `QT-${Date.now().toString(36).toUpperCase()}`,
+        productLabel: selectedProductLabel,
+        contactName: `${formData.first_name} ${formData.last_name}`.trim(),
+        email: formData.email,
+        fileName: formData.file_url?.name || '',
+      })
+
       resetElapsedTime()
       setFormData((prev) => ({
         ...prev,
@@ -159,7 +270,6 @@ export default function QuoteForm({ productId = null, visible = true }) {
         file_url: null,
       }))
       setFileUploadKey((prev) => prev + 1)
-      // Reset Turnstile so a fresh token is required for any subsequent submission
       resetTurnstile()
     },
     onError: (error) => {
@@ -169,9 +279,7 @@ export default function QuoteForm({ productId = null, visible = true }) {
       if (['FORM_TIMING_MISSING', 'FORM_TOO_FAST'].includes(error?.code || error?.data?.code)) {
         return false
       }
-      // Reset Turnstile on failure so the user must re-verify before retrying
       resetTurnstile()
-      // Return false so the hook still shows the error toast
       return false
     },
     onUnknownOutcome: () => {
@@ -182,98 +290,288 @@ export default function QuoteForm({ productId = null, visible = true }) {
     t,
   })
 
+  const scrollToFirstError = (validationErrors) => {
+    const firstKey = Object.keys(validationErrors)[0]
+    if (!firstKey || !formRef.current) return
+    const target = formRef.current.querySelector(`[name="${firstKey}"]`)
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      target.focus()
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
+      scrollToFirstError(validationErrors)
+      showError(t('requestPage.fixErrorsToast', 'Please complete the highlighted required fields before submitting.'))
+      return
+    }
+    if (!turnstileToken) {
+      showError(t('requestPage.completeSecurityCheck', 'Complete the security check above to submit'))
       return
     }
     setErrors({})
     await submitForm()
   }
 
-  const productOptions = [
-    ...products.map((p) => ({
-      value: p.id,
-      label: lang === 'ar' ? p.name_ar : p.name_en,
-    })),
-    { value: 'custom', label: t('requestQuote.customProduct') },
+  const handleSaveDraft = () => {
+    setDraftSaved(true)
+    showSuccess(t('requestPage.draftSavedToast', 'Draft saved for this session.'))
+  }
+
+  // Live section completion states
+  const section1Valid =
+    formData.first_name.trim().length >= 2 &&
+    formData.last_name.trim().length >= 2 &&
+    EMAIL_REGEX.test(formData.email.trim()) &&
+    isValidEgyptianPhoneNumber(formData.phone)
+
+  const section2Valid = formData.details.trim().length >= 5
+  const section3Complete = Boolean(formData.file_url)
+
+  const requiredChecks = [
+    formData.first_name.trim().length >= 2,
+    formData.last_name.trim().length >= 2,
+    EMAIL_REGEX.test(formData.email.trim()),
+    isValidEgyptianPhoneNumber(formData.phone),
+    formData.details.trim().length >= 5,
+  ]
+  const missingCount = requiredChecks.filter((ok) => !ok).length
+  const isReady = missingCount === 0 && Boolean(turnstileToken)
+
+  const stepperSteps = [
+    { id: 'contact', label: t('requestQuote.step1', 'Contact'), completed: section1Valid, active: !section1Valid },
+    { id: 'project', label: t('requestQuote.step2', 'Project'), completed: section2Valid, active: section1Valid && !section2Valid },
+    { id: 'documents', label: t('requestQuote.step3', 'Documents'), completed: section3Complete, active: section1Valid && section2Valid },
   ]
 
-  // Submit is allowed only when Turnstile has been verified
-  const isSubmitDisabled = isSubmitting || !turnstileToken
+  const scopeHints = [
+    t('requestQuote.scopeHints.load', 'Load requirements'),
+    t('requestQuote.scopeHints.site', 'Site conditions'),
+    t('requestQuote.scopeHints.voltage', 'Voltage'),
+  ]
 
   return (
-    <section className={`lg:col-span-8 bg-white p-6 sm:p-8 lg:p-10 ${visible ? '' : 'hidden'}`} aria-hidden={!visible}>
-      <div className="max-w-2xl">
-        <header className="mb-6 pb-3 border-b border-slate-100">
-          <span className="text-[10px] sm:text-[11px] font-headline font-bold uppercase tracking-wider text-primary">
-            SDC Engineering
-          </span>
-          <h3 className="text-xl sm:text-2xl font-headline font-bold tracking-tight text-deep-blue mt-0.5">
-            {t('requestQuote.formTitle')}
-          </h3>
-        </header>
-
-        {unknownOutcome && <UnknownSubmissionOutcome requestType="quote" />}
-        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-          <div aria-hidden="true" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-            <input ref={honeypotRef} type="text" name="sdc_ref" tabIndex={-1} autoComplete="off" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            <InputField label={t('requestQuote.firstName')} name="first_name" placeholder="Ahmed" value={formData.first_name} onChange={handleInputChange} required error={errors.first_name} variant="bordered" />
-            <InputField label={t('requestQuote.lastName')} name="last_name" placeholder="Khaled" value={formData.last_name} onChange={handleInputChange} required error={errors.last_name} variant="bordered" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            <InputField label={t('requestQuote.phone')} name="phone" type="tel" inputMode="tel" dir="ltr" placeholder="01287879794 / +201287879794" value={formData.phone} onChange={handlePhoneChange} required error={errors.phone} variant="bordered" />
-            <div>
-              <InputField label={t('requestQuote.workEmail')} name="email" type="email" placeholder="a.khaled@example.com" value={formData.email} onChange={handleInputChange} required error={errors.email} variant="bordered" />
-              <EmailSuggestion email={formData.email} onSelect={applyEmailSuggestion} />
-            </div>
-          </div>
-          <SelectField label={t('requestQuote.selectProduct')} name="product_id" value={formData.product_id} onChange={handleInputChange} options={productOptions} placeholder={t('requestQuote.selectPlaceholder')} />
-          {formData.product_id === 'custom' && (
-            <InputField label={t('requestQuote.customProductName')} name="custom_product_name" placeholder={t('requestQuote.customProductPlaceholder')} value={formData.custom_product_name} onChange={handleInputChange} error={errors.custom_product_name} variant="bordered" />
-          )}
-          <TextAreaField label={t('requestQuote.projectScope')} name="details" placeholder={t('requestQuote.projectScopePlaceholder')} value={formData.details} onChange={handleInputChange} rows={3} required error={errors.details} />
-          <FileUploadField
-            key={fileUploadKey}
-            id="quote-file-upload"
-            label={t('requestQuote.fileUpload')}
-            name="file_url"
-            files={formData.file_url ? [formData.file_url] : []}
-            onFilesChange={handleFilesChange}
-            disabled={isSubmitting}
+    <section
+      className={`lg:col-span-8 bg-white p-4 sm:p-6 lg:p-10 rounded-b-2xl lg:rounded-b-none lg:rounded-e-2xl ${visible ? '' : 'hidden'}`}
+      aria-hidden={!visible}
+    >
+      <div className="max-w-3xl">
+        {submittedData ? (
+          <SuccessState
+            referenceId={submittedData.referenceId}
+            title={t('requestQuote.successTitle', 'Quote Request Received')}
+            responseTime={t('requestQuote.successResponseTime', 'Our lead engineers will review your specifications and respond within 24 hours.')}
+            summaryItems={[
+              { label: t('requestBOQ.fullName'), value: submittedData.contactName },
+              { label: t('requestBOQ.emailAddress'), value: submittedData.email },
+              { label: t('requestQuote.selectProduct'), value: submittedData.productLabel },
+              { label: t('requestQuote.fileUpload'), value: submittedData.fileName || t('requestPage.noneAttached', 'None attached') },
+            ]}
+            nextSteps={[
+              t('requestPage.nextSteps.quoteStep1Title', 'Submission received'),
+              t('requestPage.nextSteps.quoteStep2Title', 'Engineering review (within 24 hours)'),
+              t('requestPage.nextSteps.quoteStep3Title', 'Quote delivered'),
+            ]}
+            onReset={() => setSubmittedData(null)}
           />
+        ) : (
+          <>
+            <FormStepper steps={stepperSteps} />
+            {unknownOutcome && <UnknownSubmissionOutcome requestType="quote" />}
 
-          {/* Cloudflare Turnstile — must be completed before submitting */}
-          <div className="space-y-1.5 pt-1">
-            <p className="font-headline font-bold uppercase text-[11px] sm:text-xs tracking-wider text-slate-600">
-              {t('turnstile.verifyPrompt')}
-            </p>
-            <TurnstileRecovery
-              ref={turnstileRef}
-              visible={visible}
-              onVerify={(token) => setTurnstileToken(token)}
-              onExpire={() => setTurnstileToken(null)}
-              onError={() => setTurnstileToken(null)}
-            />
-          </div>
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8">
+              <div aria-hidden="true" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
+                <input ref={honeypotRef} type="text" name="sdc_ref" tabIndex={-1} autoComplete="off" />
+              </div>
 
-          <div className="pt-3">
-            <SubmitButton
-              loading={isSubmitting}
-              loadingText={t('requestQuote.submitting')}
-              disabled={isSubmitDisabled}
-              className="w-full sm:w-auto h-11 sm:h-12 px-7 sm:px-8 rounded-xl bg-primary hover:bg-primary-dark text-white font-headline font-bold uppercase tracking-wider text-xs sm:text-sm shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 group disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span>{t('requestQuote.submitRequest')}</span>
-              <Icon icon="arrow_forward" className="text-base transition-transform rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-            </SubmitButton>
-          </div>
-          <PrivacyNotice />
-        </form>
+              {/* ─── Section 01: Contact ──────────────────────────────────── */}
+              <div>
+                <SectionHeader
+                  number="01"
+                  title={t('requestQuote.section1Title', 'Contact Information')}
+                  completed={section1Valid}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <InputField
+                    id="quote-first-name"
+                    label={t('requestQuote.firstName')}
+                    name="first_name"
+                    placeholder="Ahmed"
+                    value={formData.first_name}
+                    onChange={handleInputChange}
+                    onBlur={handleFieldBlur('first_name')}
+                    helperText={prefilled.first_name ? t('requestPage.fromAccount', 'From your account') : ''}
+                    required
+                    error={errors.first_name}
+                    variant="bordered"
+                  />
+                  <InputField
+                    id="quote-last-name"
+                    label={t('requestQuote.lastName')}
+                    name="last_name"
+                    placeholder="Khaled"
+                    value={formData.last_name}
+                    onChange={handleInputChange}
+                    onBlur={handleFieldBlur('last_name')}
+                    helperText={prefilled.last_name ? t('requestPage.fromAccount', 'From your account') : ''}
+                    required
+                    error={errors.last_name}
+                    variant="bordered"
+                  />
+                  <InputField
+                    id="quote-phone"
+                    label={t('requestBOQ.phoneNumber')}
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    prefix={<span className="font-mono text-xs text-slate-600" dir="ltr">EG +20</span>}
+                    placeholder="01X XXXX XXXX"
+                    value={formData.phone}
+                    onChange={handlePhoneChange}
+                    onBlur={handleFieldBlur('phone')}
+                    success={isValidEgyptianPhoneNumber(formData.phone)}
+                    helperText={
+                      prefilled.phone
+                        ? t('requestPage.fromAccount', 'From your account')
+                        : t('requestPage.phoneHint', 'Format: 01X XXXX XXXX or +201XXXXXXXXX')
+                    }
+                    required
+                    error={errors.phone}
+                    variant="bordered"
+                  />
+                  <div>
+                    <InputField
+                      id="quote-email"
+                      label={t('requestBOQ.emailAddress')}
+                      name="email"
+                      type="email"
+                      dir="ltr"
+                      placeholder="a.khaled@company.com"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur('email')}
+                      success={EMAIL_REGEX.test(formData.email.trim())}
+                      helperText={prefilled.email ? t('requestPage.fromAccount', 'From your account') : ''}
+                      required
+                      error={errors.email}
+                      variant="bordered"
+                    />
+                    <EmailSuggestion email={formData.email} onSelect={applyEmailSuggestion} />
+                  </div>
+                </div>
+              </div>
+
+              {/* ─── Section 02: Project ──────────────────────────────────── */}
+              <div>
+                <SectionHeader
+                  number="02"
+                  title={t('requestQuote.section2Title', 'Project Specifications')}
+                  completed={section2Valid}
+                />
+                <div className="space-y-5">
+                  <SearchableSelect
+                    id="quote-product-select"
+                    label={t('requestQuote.selectProduct')}
+                    optionalLabel={t('requestPage.optionalTag', '(optional)')}
+                    name="product_id"
+                    value={formData.product_id}
+                    onChange={handleInputChange}
+                    options={productOptions}
+                    placeholder={t('requestQuote.selectPlaceholder')}
+                    searchPlaceholder={t('requestQuote.searchProductPlaceholder', 'Search products or select Custom...')}
+                    disabled={isSubmitting}
+                  />
+
+                  {formData.product_id === 'custom' && (
+                    <InputField
+                      id="quote-custom-product"
+                      label={t('requestQuote.customProductName')}
+                      name="custom_product_name"
+                      placeholder={t('requestQuote.customProductPlaceholder')}
+                      value={formData.custom_product_name}
+                      onChange={handleInputChange}
+                      error={errors.custom_product_name}
+                      variant="bordered"
+                    />
+                  )}
+
+                  <div>
+                    <TextAreaField
+                      id="quote-details"
+                      label={t('requestQuote.projectScope')}
+                      name="details"
+                      placeholder={t('requestQuote.projectScopePlaceholder')}
+                      value={formData.details}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur('details')}
+                      rows={4}
+                      maxLength={1000}
+                      showCharCount
+                      autoGrow
+                      required
+                      error={errors.details}
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-slate-400 font-body me-1">
+                        {t('requestQuote.includeHint', 'Helpful to include:')}
+                      </span>
+                      {scopeHints.map((hint) => (
+                        <button
+                          key={hint}
+                          type="button"
+                          onClick={() => appendScopeHint(hint)}
+                          className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors"
+                        >
+                          + {hint}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ─── Section 03: Documents ────────────────────────────────── */}
+              <div>
+                <SectionHeader
+                  number="03"
+                  title={t('requestQuote.section3Title', 'Supporting Documents')}
+                  completed={section3Complete}
+                />
+                <FileUploadField
+                  key={fileUploadKey}
+                  id="quote-file-upload"
+                  label={t('requestQuote.fileUpload')}
+                  optionalLabel={t('requestPage.optionalTag', '(optional)')}
+                  name="file_url"
+                  files={formData.file_url ? [formData.file_url] : []}
+                  onFilesChange={handleFilesChange}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <SubmitBar
+                turnstileRef={turnstileRef}
+                visible={visible}
+                turnstileToken={turnstileToken}
+                onTurnstileVerify={(token) => setTurnstileToken(token)}
+                onTurnstileExpire={() => setTurnstileToken(null)}
+                onTurnstileError={() => setTurnstileToken(null)}
+                isSubmitting={isSubmitting}
+                isReady={isReady}
+                missingCount={missingCount}
+                submitLabel={t('requestQuote.submitRequest')}
+                loadingLabel={t('requestQuote.submitting')}
+                onSaveDraft={handleSaveDraft}
+                draftSaved={draftSaved}
+              />
+            </form>
+          </>
+        )}
       </div>
     </section>
   )
