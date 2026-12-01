@@ -25,13 +25,17 @@ const adminReplyLimiter = rateLimit({
     message: { message: 'Too many messages sent. Please slow down.' },
 })
 
+export const adminEditMessageLimiterKeyGenerator = (req) => req.user?.userId
+    ? `user:${req.user.userId}`
+    : ipKeyGenerator(getClientIp(req))
+
 // Admin edit rate limiter — 60 edits per 15 minutes
 const adminEditMessageLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 60,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => ipKeyGenerator(getClientIp(req)),
+    keyGenerator: adminEditMessageLimiterKeyGenerator,
     // X-Forwarded-For is intentionally ignored; the configured source is X-Real-IP or the socket.
     validate: { xForwardedForHeader: false },
     message: { message: 'Too many message edits. Please slow down.' },

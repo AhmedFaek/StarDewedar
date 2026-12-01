@@ -68,6 +68,7 @@ mock.module(convRepoUrl, {
 })
 
 const { default: app } = await import('../src/app.js')
+const { adminEditMessageLimiterKeyGenerator } = await import('../src/modules/dashboard/dashboard.routes.js')
 
 const server = app.listen(0)
 await once(server, 'listening')
@@ -241,6 +242,55 @@ test('GET messages supports editedSince and returns edit sync metadata', async (
     assert.equal(res.json.data.hasMoreEdits, false)
     assert.equal(res.json.data.nextEditCursor, null)
     assert.equal(res.json.data.serverTime, '2026-12-01T12:00:05.000Z')
+})
+
+test('adminEditMessageLimiterKeyGenerator keys by userId when authenticated and falls back to IP when unauthenticated', () => {
+    const authKey = adminEditMessageLimiterKeyGenerator({
+        user: { userId: 'admin-42' },
+        socket: { remoteAddress: '127.0.0.1' },
+        headers: {},
+    })
+    assert.equal(authKey, 'user:admin-42')
+
+    const fallbackKey = adminEditMessageLimiterKeyGenerator({
+        socket: { remoteAddress: '203.0.113.10' },
+        headers: {},
+    })
+    assert.equal(fallbackKey, '203.0.113.10')
+})
+
+test('admin edit rate limiter isolates 60-request quotas per admin userId on the same IP', async () => {
+    reset()
+    const adminA = `admin-quota-a-${randomUUID()}`
+    const adminB = `admin-quota-b-${randomUUID()}`
+
+    // Admin A consumes all 60 allowed edit requests from 127.0.0.1
+    for (let i = 0; i < 60; i += 1) {
+        const res = await request(`/api/dashboard/conversations/${convId}/messages/${msgId}`, {
+            userId: adminA,
+            role: 'sales_support_manager',
+            body: { content: `Admin A edit ${i}`, expected_edited_at: null },
+        })
+        assert.equal(res.status, 200, `Expected 200 on Admin A request ${i + 1}, got ${res.status}`)
+    }
+
+    // Admin A's 61st request hits 429
+    const limitedA = await request(`/api/dashboard/conversations/${convId}/messages/${msgId}`, {
+        userId: adminA,
+        role: 'sales_support_manager',
+        body: { content: 'Admin A over limit', expected_edited_at: null },
+    })
+    assert.equal(limitedA.status, 429)
+    assert.equal(limitedA.json.message, 'Too many message edits. Please slow down.')
+
+    // Admin B from the exact same IP still has a full independent quota
+    const allowedB = await request(`/api/dashboard/conversations/${convId}/messages/${msgId}`, {
+        userId: adminB,
+        role: 'super_admin',
+        body: { content: 'Admin B independent quota', expected_edited_at: null },
+    })
+    assert.equal(allowedB.status, 200)
+    assert.equal(allowedB.json.success, true)
 })
 
 test.after(() => {
