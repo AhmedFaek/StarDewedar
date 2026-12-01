@@ -54,3 +54,4 @@ export const PasswordInput = forwardRef(function PasswordInput(
 })
 
 export default PasswordInput
+

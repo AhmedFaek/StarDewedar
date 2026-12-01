@@ -7,6 +7,7 @@
     "node": ">=24.0.0 <25.0.0"
   },
   "scripts": {
+    "predev": "npm run prisma:generate",
     "dev": "node scripts/with-node-env.js development node node_modules/nodemon/bin/nodemon.js src/server.js",
     "start": "node src/server.js",
     "test": "node scripts/with-node-env.js test node --experimental-test-module-mocks --test",
