@@ -35,6 +35,18 @@ const sendMessageLimiter = rateLimit({
     message: { message: 'Too many messages sent. Please slow down.' },
 })
 
+// 30 message edits per 15 minutes per IP
+const editMessageLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(getClientIp(req)),
+    // X-Forwarded-For is intentionally ignored; the configured source is X-Real-IP or the socket.
+    validate: { xForwardedForHeader: false },
+    message: { message: 'Too many message edits. Please slow down.' },
+})
+
 /* ─── Customer routes — all require auth + customer role ──────────────────── */
 
 // All customer conversation routes require a verified account
@@ -59,6 +71,15 @@ router.get('/:id/messages', validateUuidParam(), controller.getMyMessages)
 
 // POST   /api/conversations/:id/messages
 router.post('/:id/messages', sendMessageLimiter, validateUuidParam(), controller.sendMessage)
+
+// PATCH  /api/conversations/:id/messages/:messageId
+router.patch(
+    '/:id/messages/:messageId',
+    editMessageLimiter,
+    validateUuidParam('id'),
+    validateUuidParam('messageId'),
+    controller.editMessage
+)
 
 // PATCH  /api/conversations/:id/close
 router.patch('/:id/close', validateUuidParam(), controller.closeConversation)

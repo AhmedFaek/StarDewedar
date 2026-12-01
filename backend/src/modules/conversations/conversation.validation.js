@@ -56,3 +56,16 @@ export const createMessageSchema = z.object({
         },
         { message: 'content is required for TEXT messages', path: ['content'] }
     )
+
+export const editMessageSchema = z.object({
+    content: z.string().trim().min(1, 'Message content is required').max(2000, 'Message must be 2000 characters or less'),
+    expected_edited_at: z.string().datetime({ offset: true }).nullable(),
+})
+
+export const editSyncQuerySchema = z.object({
+    editedSince: z.string().datetime({ offset: true }).optional(),
+    editedSinceId: z.string().uuid('Invalid editedSinceId format').optional(),
+}).refine(
+    (data) => !data.editedSinceId || Boolean(data.editedSince),
+    { message: 'editedSince is required when editedSinceId is provided', path: ['editedSince'] }
+)

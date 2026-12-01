@@ -1,8 +1,11 @@
 import * as repo from './conversation.repository.js'
+import { editSyncQuerySchema } from './conversation.validation.js'
 import { safeErrorDetails } from '../../utils/safeError.js'
 import { getPaginationParams } from '../../utils/pagination.js'
 
 const MSG_LIMIT = 30 // messages per page
+const EDIT_SYNC_LIMIT = 100 // edited messages per sync batch
+const EDIT_SYNC_OVERLAP_MS = 2000 // 2-second overlap to absorb MVCC commit lag & boundary equality
 const UNSEEN_REPLIES_LIMIT = 10
 
 /* ─── Customer: Conversations ─────────────────────────────────────────────── */
@@ -125,19 +128,19 @@ export const sendMessage = async (customerId, conversationId, data) => {
     return message
 }
 
+export const editMessage = async (customerId, conversationId, messageId, data) => {
+    return repo.editMessageAtomically({
+        conversationId,
+        messageId,
+        expectedSenderType: 'CUSTOMER',
+        actorId: customerId,
+        content: data.content,
+        expectedEditedAt: data.expected_edited_at,
+    })
+}
+
 export const closeConversation = async (customerId, conversationId) => {
-    const conversation = await repo.validateConversationExists(conversationId)
-    if (!conversation || conversation.customer_id !== customerId) {
-        const err = new Error('Conversation not found')
-        err.status = 404
-        throw err
-    }
-    if (conversation.status === 'CLOSED') {
-        const err = new Error('Conversation is already closed')
-        err.status = 409
-        throw err
-    }
-    return repo.updateStatus(conversationId, 'CLOSED')
+    return repo.closeConversationAtomically(conversationId, { customerId })
 }
 
 export const reopenConversation = async (customerId, conversationId) => {
@@ -255,19 +258,19 @@ export const adminSendMessage = async (adminId, conversationId, data) => {
     return message
 }
 
+export const adminEditMessage = async (adminId, conversationId, messageId, data) => {
+    return repo.editMessageAtomically({
+        conversationId,
+        messageId,
+        expectedSenderType: 'ADMIN',
+        actorId: adminId,
+        content: data.content,
+        expectedEditedAt: data.expected_edited_at,
+    })
+}
+
 export const adminCloseConversation = async (conversationId) => {
-    const conversation = await repo.validateConversationExists(conversationId)
-    if (!conversation) {
-        const err = new Error('Conversation not found')
-        err.status = 404
-        throw err
-    }
-    if (conversation.status === 'CLOSED') {
-        const err = new Error('Conversation is already closed')
-        err.status = 409
-        throw err
-    }
-    return repo.updateStatus(conversationId, 'CLOSED')
+    return repo.closeConversationAtomically(conversationId)
 }
 
 export const adminReopenConversation = async (conversationId) => {
@@ -304,9 +307,32 @@ async function _markReturnedAdminReplySeen(conversation, messages) {
     }
 }
 
-async function _getMessagePage(conversationId, query) {
+async function _getMessagePage(conversationId, query = {}) {
     const limit = Math.min(100, Math.max(1, parseInt(query.limit, 10) || MSG_LIMIT))
     const cursor = query.cursor || undefined
+
+    // Validate optional edit-sync polling parameters
+    let editedSince = undefined
+    let editedSinceId = undefined
+    if (query.editedSince !== undefined || query.editedSinceId !== undefined) {
+        const parsed = editSyncQuerySchema.safeParse({
+            editedSince: query.editedSince,
+            editedSinceId: query.editedSinceId,
+        })
+        if (!parsed.success) {
+            const err = new Error(parsed.error.issues[0]?.message || 'Invalid edit sync query parameters')
+            err.status = 400
+            err.code = 'VALIDATION_ERROR'
+            throw err
+        }
+        editedSince = parsed.data.editedSince
+        editedSinceId = parsed.data.editedSinceId
+    }
+
+    // Capture DB server watermark BEFORE querying edits so no concurrently committed edit is skipped
+    const serverTime = typeof repo.getDbServerTime === 'function'
+        ? await repo.getDbServerTime()
+        : new Date()
 
     const rows = await repo.findMessages(conversationId, { take: limit, cursor })
 
@@ -317,9 +343,43 @@ async function _getMessagePage(conversationId, query) {
     // nextCursor is the LAST (oldest) item in this page
     const nextCursor = hasMore ? messages[messages.length - 1]?.id : null
 
+    let editedMessages = []
+    let hasMoreEdits = false
+    let nextEditCursor = null
+
+    if (editedSince && !cursor && typeof repo.findEditedMessages === 'function') {
+        const sinceDate = new Date(editedSince)
+        const querySince = editedSinceId
+            ? sinceDate
+            : new Date(sinceDate.getTime() - EDIT_SYNC_OVERLAP_MS)
+
+        const editRows = await repo.findEditedMessages(conversationId, {
+            since: querySince,
+            sinceId: editedSinceId || null,
+            take: EDIT_SYNC_LIMIT,
+        })
+
+        hasMoreEdits = editRows.length > EDIT_SYNC_LIMIT
+        editedMessages = hasMoreEdits ? editRows.slice(0, EDIT_SYNC_LIMIT) : editRows
+
+        if (hasMoreEdits) {
+            const last = editedMessages[editedMessages.length - 1]
+            nextEditCursor = {
+                editedAt: last.edited_at instanceof Date
+                    ? last.edited_at.toISOString()
+                    : new Date(last.edited_at).toISOString(),
+                id: last.id,
+            }
+        }
+    }
+
     return {
         messages,           // newest first — frontend should reverse for display
         nextCursor,
         hasMore,
+        editedMessages,
+        hasMoreEdits,
+        nextEditCursor,
+        serverTime: serverTime instanceof Date ? serverTime.toISOString() : new Date(serverTime).toISOString(),
     }
 }
