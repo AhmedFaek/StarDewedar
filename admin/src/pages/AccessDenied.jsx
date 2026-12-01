@@ -10,14 +10,14 @@ export default function AccessDenied() {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
       <span className="material-symbols-outlined text-6xl text-error mb-4">lock</span>
-      <h2 className="text-3xl font-black font-headline tracking-tighter text-on-surface">
+      <h2 className="admin-page-title text-on-surface">
         {t('access_denied.title')}
       </h2>
-      <p className="mt-3 max-w-md text-sm text-secondary">{t('access_denied.message')}</p>
+      <p className="mt-3 max-w-md admin-body-text text-secondary">{t('access_denied.message')}</p>
       {home && (
         <Link
           to={home}
-          className="mt-8 text-xs font-bold font-headline uppercase tracking-widest text-primary hover:opacity-70 transition-opacity"
+          className="mt-8 admin-nav-label uppercase text-primary hover:opacity-70 transition-opacity"
         >
           {t('access_denied.back')}
         </Link>

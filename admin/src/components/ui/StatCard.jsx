@@ -80,7 +80,7 @@ export const StatCard = ({
         {/* Header: Label + Crisp Duotone Icon */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-bold font-headline uppercase tracking-wider text-slate-500 truncate">
+            <p className="admin-card-label uppercase text-slate-500 truncate">
               {label}
             </p>
           </div>
@@ -98,27 +98,27 @@ export const StatCard = ({
           {loading ? (
             <div className="h-9 w-20 animate-pulse rounded-md bg-slate-200" />
           ) : (
-            <span className="text-3xl sm:text-4xl font-black font-headline tracking-tight text-slate-900">
+            <span className="admin-metric-value text-slate-900">
               {typeof value === 'number' ? value.toLocaleString() : value ?? '—'}
             </span>
           )}
         </div>
 
         {/* Footer: Dedicated Status Tag / Trend / Context */}
-        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
           <div className="flex items-center gap-2 min-w-0">
             {loading ? (
               <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
             ) : isPendingCard ? (
               effectivePending > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold font-headline uppercase tracking-wider text-amber-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 admin-badge-text uppercase text-amber-700">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 animate-pulse" />
                   <span>
                     {effectivePending} {t('dashboard.pending', 'Pending')}
                   </span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold font-headline uppercase tracking-wider text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 admin-badge-text uppercase text-emerald-700">
                   <span className="material-symbols-outlined text-[13px] leading-none shrink-0 text-emerald-600">
                     check_circle
                   </span>
@@ -126,7 +126,7 @@ export const StatCard = ({
                 </span>
               )
             ) : isLive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold font-headline uppercase tracking-wider text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 admin-badge-text uppercase text-emerald-700">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -135,7 +135,7 @@ export const StatCard = ({
               </span>
             ) : trend ? (
               <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold font-headline tracking-tight ${
+                className={`inline-flex items-center gap-1 admin-card-label ${
                   trend.isPositive ? 'text-emerald-600' : trend.isNegative ? 'text-rose-600' : 'text-slate-500'
                 }`}
               >
@@ -151,11 +151,11 @@ export const StatCard = ({
                 )}
                 <span>{trend.value}</span>
                 {trend.label && (
-                  <span className="font-medium text-slate-400">{trend.label}</span>
+                  <span className="font-normal text-slate-400">{trend.label}</span>
                 )}
               </span>
             ) : subtitle ? (
-              <span className="truncate text-xs font-medium text-slate-500">
+              <span className="truncate admin-card-desc text-slate-500">
                 {subtitle}
               </span>
             ) : null}
@@ -163,7 +163,7 @@ export const StatCard = ({
 
           {/* Clickable View Hint Indicator */}
           {isClickable && (
-            <div className="flex items-center gap-1 shrink-0 text-[11px] font-bold font-headline uppercase tracking-wider text-slate-400 group-hover:text-primary transition-colors">
+            <div className="flex items-center gap-1 shrink-0 admin-badge-text uppercase text-slate-400 group-hover:text-primary transition-colors">
               <span className="hidden sm:inline">{t('dashboard.view', 'View')}</span>
               <span className="material-symbols-outlined text-sm transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
                 arrow_forward

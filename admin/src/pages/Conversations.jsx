@@ -82,10 +82,10 @@ function AdminProductPicker({ t, lang, onSelect, onClose }) {
       <div className="bg-white w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
           <div>
-            <h3 className="font-headline font-black text-on-surface text-sm uppercase tracking-tight">
+            <h3 className="admin-section-title text-on-surface uppercase">
               {t('conversations.shareProductTitle')}
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">{t('conversations.shareProductDesc')}</p>
+            <p className="admin-card-desc text-slate-400 mt-0.5">{t('conversations.shareProductDesc')}</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><span className="material-symbols-outlined">close</span></button>
         </div>
@@ -94,17 +94,17 @@ function AdminProductPicker({ t, lang, onSelect, onClose }) {
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
             <input type="text" value={search} onChange={e => setSearch(e.target.value)}
               placeholder={t('conversations.searchProducts')}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 focus:outline-none focus:border-primary transition-colors" />
+              className="w-full pl-9 pr-4 py-2 admin-input-text border border-slate-200 focus:outline-none focus:border-primary transition-colors" />
           </div>
           {categories.length > 0 && (
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => setSelectedCat(null)}
-                className={`px-2 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${!selectedCat ? 'bg-primary text-white border-primary' : 'border-slate-200 text-slate-500 hover:border-primary hover:text-primary'}`}>
+                className={`px-2 py-1 admin-card-label uppercase border transition-colors ${!selectedCat ? 'bg-primary text-white border-primary' : 'border-slate-200 text-slate-500 hover:border-primary hover:text-primary'}`}>
                 All
               </button>
               {categories.map(cat => (
                 <button key={cat.id} onClick={() => setSelectedCat(cat.id === selectedCat ? null : cat.id)}
-                  className={`px-2 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${selectedCat === cat.id ? 'bg-primary text-white border-primary' : 'border-slate-200 text-slate-500 hover:border-primary hover:text-primary'}`}>
+                  className={`px-2 py-1 admin-card-label uppercase border transition-colors ${selectedCat === cat.id ? 'bg-primary text-white border-primary' : 'border-slate-200 text-slate-500 hover:border-primary hover:text-primary'}`}>
                   {lang === 'ar' ? cat.name_ar : cat.name_en}
                 </button>
               ))}
@@ -113,7 +113,7 @@ function AdminProductPicker({ t, lang, onSelect, onClose }) {
         </div>
         <div className="flex-1 overflow-y-auto">
           {loading && <div className="flex justify-center py-12"><span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block" /></div>}
-          {!loading && filtered.length === 0 && <div className="py-12 text-center text-sm text-slate-400">{t('conversations.noProductsFound')}</div>}
+          {!loading && filtered.length === 0 && <div className="py-12 text-center admin-body-text text-slate-400">{t('conversations.noProductsFound')}</div>}
           {!loading && filtered.map(product => {
             const name = lang === 'ar' ? product.name_ar : product.name_en
             const desc = lang === 'ar' ? product.description_ar : product.description_en
@@ -126,10 +126,10 @@ function AdminProductPicker({ t, lang, onSelect, onClose }) {
                     <div className="w-full h-full flex items-center justify-center"><span className="material-symbols-outlined text-slate-300">image</span></div>}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-sm text-slate-900 truncate group-hover:text-primary transition-colors">{name}</p>
-                  {desc && <p className="text-[11px] text-slate-400 line-clamp-1">{desc}</p>}
+                  <p className="font-semibold admin-body-text text-slate-900 truncate group-hover:text-primary transition-colors">{name}</p>
+                  {desc && <p className="admin-card-desc text-slate-400 line-clamp-1">{desc}</p>}
                 </div>
-                <span className="shrink-0 px-2 py-1 text-[10px] font-bold uppercase tracking-widest bg-primary text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="shrink-0 px-2 py-1 admin-badge-text uppercase bg-primary text-white opacity-0 group-hover:opacity-100 transition-opacity">
                   {t('conversations.selectProduct')}
                 </span>
               </button>
@@ -154,9 +154,9 @@ function ProductCard({ product, t, lang }) {
     <div className="mt-2 border border-slate-200 bg-white overflow-hidden max-w-xs w-full">
       {img && <div className="aspect-[16/9] overflow-hidden bg-slate-100"><img src={img} alt={name} className="w-full h-full object-cover" /></div>}
       <div className="p-3">
-        {catName && <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">{catName}</p>}
-        <p className="font-bold text-sm text-slate-900 truncate">{name}</p>
-        {desc && <p className="text-[11px] text-slate-500 line-clamp-2 mt-1">{desc}</p>}
+        {catName && <p className="admin-badge-text uppercase text-primary mb-1">{catName}</p>}
+        <p className="font-semibold admin-body-text text-slate-900 truncate">{name}</p>
+        {desc && <p className="admin-card-desc text-slate-500 line-clamp-2 mt-1">{desc}</p>}
       </div>
     </div>
   )
@@ -223,7 +223,7 @@ function AdminMessageBubble({
   return (
     <div className={`group flex flex-col mb-4 ${isAdmin ? 'items-end' : 'items-start'}`}>
       <div className="flex items-center gap-2 mb-1 px-1">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        <span className="admin-badge-text uppercase text-slate-400">
           {isOwnAdmin ? t('conversations.you') : isAdmin ? t('conversations.admin') : t('conversations.customer')}
         </span>
         {!isEditing && canEdit && (
@@ -232,7 +232,7 @@ function AdminMessageBubble({
             onClick={() => onStartEdit(message)}
             aria-label={t('conversations.edit')}
             title={t('conversations.edit')}
-            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded transition-opacity opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 admin-badge-text uppercase text-slate-400 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded transition-opacity opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
           >
             <span className="material-symbols-outlined text-[13px] leading-none" aria-hidden="true">
               edit
@@ -251,14 +251,14 @@ function AdminMessageBubble({
       >
         {isProduct ? (
           <div>
-            <p className={`text-[11px] font-bold uppercase tracking-widest mb-2 ${isAdmin ? 'text-white/70' : 'text-slate-400'}`}>
+            <p className={`admin-card-label uppercase mb-2 ${isAdmin ? 'text-white/70' : 'text-slate-400'}`}>
               {t('conversations.sharedProduct')}
             </p>
             <ProductCard product={message.product} t={t} lang={lang} />
           </div>
         ) : isEditing ? (
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold uppercase tracking-widest text-primary">
+            <label className="block admin-badge-text uppercase text-primary">
               {t('conversations.editingMessage')}
             </label>
             <textarea
@@ -270,9 +270,9 @@ function AdminMessageBubble({
               disabled={editSaving}
               autoFocus
               aria-label={t('conversations.editingMessage')}
-              className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-y"
+              className="w-full border border-slate-300 bg-slate-50 px-3 py-2 admin-input-text text-slate-900 focus:bg-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-y"
             />
-            <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+            <div className="flex items-center justify-between admin-meta-sub text-slate-400 font-mono">
               <span>
                 {t('conversations.charactersCount', {
                   count: editDraft.length,
@@ -281,7 +281,7 @@ function AdminMessageBubble({
               </span>
             </div>
             {(editError || isClosed) && (
-              <div role="alert" className="px-2.5 py-1.5 bg-red-50 border border-red-200 text-xs text-red-700">
+              <div role="alert" className="px-2.5 py-1.5 bg-red-50 border border-red-200 admin-card-desc text-red-700">
                 {editError || t('conversations.editErrors.conversationClosed')}
               </div>
             )}
@@ -290,7 +290,7 @@ function AdminMessageBubble({
                 type="button"
                 onClick={onCancelEdit}
                 disabled={editSaving}
-                className="px-3 py-1 border border-slate-300 text-slate-600 text-[11px] font-bold uppercase tracking-wider hover:bg-slate-50 transition-colors disabled:opacity-50"
+                className="px-3 py-1 border border-slate-300 text-slate-600 admin-card-label uppercase hover:bg-slate-50 transition-colors disabled:opacity-50"
               >
                 {t('conversations.cancel')}
               </button>
@@ -298,7 +298,7 @@ function AdminMessageBubble({
                 type="button"
                 onClick={onSaveEdit}
                 disabled={isSaveDisabled}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary text-white admin-card-label uppercase hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {editSaving && (
                   <span className="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -683,28 +683,28 @@ function ConversationDetail({ conversationId, activeConvSync, t, lang, onBack, o
         ) : conversation ? (
           <>
             <div className="flex-1 min-w-0">
-              <h2 className="font-headline font-black text-on-surface text-sm truncate">{conversation.subject}</h2>
+              <h2 className="admin-section-title text-on-surface truncate">{conversation.subject}</h2>
               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                <span className="text-[10px] text-slate-400">{conversation.customer?.name}</span>
-                <span className="text-[10px] text-slate-300">·</span>
-                <span className="text-[10px] text-slate-400">{conversation.customer?.email}</span>
+                <span className="admin-meta-sub text-slate-400">{conversation.customer?.name}</span>
+                <span className="admin-meta-sub text-slate-300">·</span>
+                <span className="admin-meta-sub text-slate-400">{conversation.customer?.email}</span>
                 {isClosed ? (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200">{t('conversations.statusClosed')}</span>
+                  <span className="px-1.5 py-0.5 admin-badge-text uppercase bg-slate-100 text-slate-500 border border-slate-200">{t('conversations.statusClosed')}</span>
                 ) : (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">{t('conversations.statusOpen')}</span>
+                  <span className="px-1.5 py-0.5 admin-badge-text uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">{t('conversations.statusOpen')}</span>
                 )}
               </div>
             </div>
             <div className="shrink-0">
               {isClosed ? (
                 <button onClick={handleReopen} disabled={actionLoading}
-                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-colors disabled:opacity-50">
+                  className="flex items-center gap-1 px-3 py-1.5 admin-card-label uppercase text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-colors disabled:opacity-50">
                   <span className="material-symbols-outlined text-[13px]">lock_open</span>
                   {t('conversations.reopenConversation')}
                 </button>
               ) : (
                 <button onClick={handleClose} disabled={actionLoading}
-                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-500 border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50">
+                  className="flex items-center gap-1 px-3 py-1.5 admin-card-label uppercase text-slate-500 border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50">
                   <span className="material-symbols-outlined text-[13px]">do_not_disturb</span>
                   {t('conversations.closeConversation')}
                 </button>
@@ -730,7 +730,7 @@ function ConversationDetail({ conversationId, activeConvSync, t, lang, onBack, o
             {hasMore && (
               <div className="text-center mb-4">
                 <button onClick={handleLoadOlder} disabled={loadingOlder}
-                  className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-500 hover:text-primary border border-slate-200 px-4 py-1.5 transition-colors disabled:opacity-50">
+                  className="inline-flex items-center gap-2 admin-card-label uppercase text-slate-500 hover:text-primary border border-slate-200 px-4 py-1.5 transition-colors disabled:opacity-50">
                   {loadingOlder ? <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin inline-block" /> : <span className="material-symbols-outlined text-sm">expand_less</span>}
                   {t('conversations.loadOlderMessages')}
                 </button>
@@ -826,24 +826,24 @@ function ConvListRow({ conv, isSelected, onClick, t, lang }) {
     >
       <div className="flex items-start justify-between gap-2 mb-1">
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-xs text-slate-900 truncate">{conv.customer?.name}</p>
-          <p className="text-[11px] text-slate-400 truncate">{conv.subject}</p>
+          <p className="font-semibold admin-body-text text-slate-900 truncate">{conv.customer?.name}</p>
+          <p className="admin-card-desc text-slate-400 truncate">{conv.subject}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           {conv.last_message_at && (
-            <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap">
+            <span className="admin-meta-sub text-slate-400 font-mono whitespace-nowrap">
               {formatRelativeTime(conv.last_message_at, lang)}
             </span>
           )}
           {isClosed ? (
-            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500">{t('conversations.statusClosed')}</span>
+            <span className="px-1.5 py-0.5 admin-badge-text uppercase bg-slate-100 text-slate-500">{t('conversations.statusClosed')}</span>
           ) : isAwaiting ? (
-            <span className="flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-red-50 text-red-600">
+            <span className="flex items-center gap-1 px-1.5 py-0.5 admin-badge-text uppercase bg-red-50 text-red-600">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
               {t('conversations.awaitingReply')}
             </span>
           ) : (
-            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700">{t('conversations.adminReplied')}</span>
+            <span className="px-1.5 py-0.5 admin-badge-text uppercase bg-emerald-50 text-emerald-700">{t('conversations.adminReplied')}</span>
           )}
         </div>
       </div>
@@ -954,10 +954,10 @@ export default function AdminConversations() {
 
         {/* Header */}
         <div className="px-4 py-4 border-b border-slate-100 shrink-0">
-          <h1 className="font-headline font-black text-on-surface text-base uppercase tracking-tight mb-1">
+          <h1 className="admin-section-title text-on-surface uppercase mb-1">
             {t('conversations.title')}
           </h1>
-          <p className="text-[11px] text-slate-400">{t('conversations.subtitle')}</p>
+          <p className="admin-card-desc text-slate-400">{t('conversations.subtitle')}</p>
 
           {/* Search */}
           <form onSubmit={handleSearch} className="mt-3 relative">
@@ -968,7 +968,7 @@ export default function AdminConversations() {
               value={searchInput}
               onChange={e => setSearchInput(e.target.value)}
               placeholder={t('conversations.search')}
-              className="w-full pl-9 pr-10 py-2 text-xs border border-slate-200 focus:outline-none focus:border-primary transition-colors"
+              className="w-full pl-9 pr-10 py-2 admin-input-text border border-slate-200 focus:outline-none focus:border-primary transition-colors"
             />
             {searchInput && (
               <button type="button" onClick={() => { setSearchInput(''); setSearch('') }}
@@ -982,7 +982,7 @@ export default function AdminConversations() {
           <div className="mt-2 flex gap-1 flex-wrap">
             {filterLabels.map(f => (
               <button key={f.key} onClick={() => { setFilter(f.key); setSelectedId(null) }}
-                className={`px-2 py-1 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`px-2 py-1 admin-badge-text uppercase border transition-colors ${
                   filter === f.key ? 'bg-primary text-white border-primary' : 'border-slate-200 text-slate-500 hover:border-primary hover:text-primary'
                 }`}>
                 {f.label}
@@ -1069,10 +1069,10 @@ export default function AdminConversations() {
               style={{ fontVariationSettings: "'FILL' 0, 'wght' 200" }}>
               support_agent
             </span>
-            <p className="font-headline font-bold uppercase tracking-widest text-sm text-slate-400">
+            <p className="admin-section-title uppercase text-slate-400">
               {t('conversations.title')}
             </p>
-            <p className="text-xs text-slate-300 mt-1 max-w-xs">
+            <p className="admin-card-desc text-slate-300 mt-1 max-w-xs">
               Select a conversation from the list to view messages
             </p>
           </div>

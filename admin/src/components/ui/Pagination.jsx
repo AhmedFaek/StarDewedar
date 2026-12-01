@@ -22,8 +22,8 @@ export const Pagination = ({
 
       {/* Info Text */}
       {isTableVariant && totalDisplayed !== undefined && totalItems !== undefined && (
-        <p className={`text-xs font-bold font-headline opacity-60 ${
-          isAr ? '' : 'uppercase tracking-widest'
+        <p className={`admin-meta-text opacity-70 ${
+          isAr ? '' : 'uppercase'
         }`}>
           {t('pagination.displaying', { totalDisplayed, totalItems })}
         </p>
@@ -51,7 +51,7 @@ export const Pagination = ({
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`w-${isTableVariant ? '10' : '8'} h-${isTableVariant ? '10' : '8'} flex items-center justify-center font-bold text-xs font-headline ${
+            className={`w-${isTableVariant ? '10' : '8'} h-${isTableVariant ? '10' : '8'} flex items-center justify-center admin-card-label ${
               currentPage === page
                 ? isTableVariant
                   ? 'bg-primary text-white shadow-xs'

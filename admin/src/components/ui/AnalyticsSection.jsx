@@ -36,13 +36,13 @@ function ChartTooltip({ active, payload, label, t, i18n }) {
 
     return (
         <div className="rounded-lg border border-slate-200 bg-white shadow-lg px-4 py-3 min-w-[140px]">
-            <p className="text-[11px] font-bold font-headline uppercase tracking-wider text-slate-500 mb-1">
+            <p className="admin-card-label uppercase text-slate-500 mb-1">
                 {formattedDate}
             </p>
-            <p className="text-2xl font-black font-headline tracking-tight text-primary">
+            <p className="admin-metric-value text-primary">
                 {payload[0]?.value?.toLocaleString()}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="admin-card-desc text-slate-400 mt-0.5">
                 {t('dashboard.analytics.visitors', 'visitors')}
             </p>
         </div>
@@ -178,10 +178,10 @@ export default function AnalyticsSection() {
                         <span className="material-symbols-outlined text-lg">monitoring</span>
                     </span>
                     <div>
-                        <h3 className="text-xl font-black font-headline tracking-tight text-slate-900 uppercase">
+                        <h3 className="admin-section-title text-slate-900 uppercase">
                             {t('dashboard.analytics.title')}
                         </h3>
-                        <p className="text-xs text-slate-500 font-medium">
+                        <p className="admin-card-desc text-slate-500">
                             {t('dashboard.analytics.subtitle', 'Real-time traffic and monthly visitor trends')}
                         </p>
                     </div>
@@ -192,7 +192,7 @@ export default function AnalyticsSection() {
             {overviewError && (
                 <div className="mb-4 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-900">
                     <span className="material-symbols-outlined text-red-600 shrink-0">warning</span>
-                    <p className="text-sm font-bold">{t('dashboard.analytics.error')}</p>
+                    <p className="admin-body-text font-semibold">{t('dashboard.analytics.error')}</p>
                 </div>
             )}
 
@@ -207,16 +207,16 @@ export default function AnalyticsSection() {
             <div className="rounded-xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
                 <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <p className="text-xs font-bold font-headline uppercase tracking-wider text-slate-600">
+                        <p className="admin-card-label uppercase text-slate-600">
                             {t('dashboard.analytics.chart_title')}
                         </p>
-                        <p className="text-xs text-slate-400 mt-0.5">
+                        <p className="admin-card-desc text-slate-400 mt-0.5">
                             {t('dashboard.analytics.chart_subtitle', 'Daily unique visitor volume over time')}
                         </p>
                     </div>
 
                     {!loadingChart && dailyData.length > 0 && (
-                        <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-blue-200/80 bg-blue-50/70 px-3.5 py-1 text-xs font-bold font-headline uppercase tracking-wider text-primary">
+                        <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-blue-200/80 bg-blue-50/70 px-3.5 py-1 admin-badge-text uppercase text-primary">
                             <span className="material-symbols-outlined text-[15px] leading-none">insights</span>
                             <span>
                                 {t('dashboard.analytics.total_30_days', {
@@ -233,7 +233,7 @@ export default function AnalyticsSection() {
                 {!loadingChart && chartError && (
                     <div className="h-52 flex flex-col items-center justify-center gap-2 rounded-lg bg-slate-50 border border-dashed border-slate-200 text-slate-500">
                         <span className="material-symbols-outlined text-4xl text-slate-400">bar_chart_off</span>
-                        <p className="text-sm font-bold font-headline uppercase tracking-wider">
+                        <p className="admin-card-label uppercase">
                             {t('dashboard.analytics.chart_error')}
                         </p>
                     </div>
@@ -242,7 +242,7 @@ export default function AnalyticsSection() {
                 {!loadingChart && !chartError && dailyData.length === 0 && (
                     <div className="h-52 flex flex-col items-center justify-center gap-2 rounded-lg bg-slate-50 border border-dashed border-slate-200 text-slate-500">
                         <span className="material-symbols-outlined text-4xl text-slate-400">bar_chart</span>
-                        <p className="text-sm font-bold font-headline uppercase tracking-wider">
+                        <p className="admin-card-label uppercase">
                             {t('dashboard.analytics.chart_empty')}
                         </p>
                     </div>

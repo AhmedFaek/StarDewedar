@@ -6,12 +6,12 @@ export const Button = ({
   icon,
   ...props 
 }) => {
-  const baseClasses = "font-headline font-bold uppercase tracking-widest transition-smooth inline-flex items-center gap-2 justify-center text-center"
+  const baseClasses = "font-headline font-semibold uppercase tracking-wider transition-smooth inline-flex items-center gap-2 justify-center text-center"
   
   const sizeClasses = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'px-3 py-1.5 text-[11px]',
+    md: 'px-4 py-2 text-xs',
+    lg: 'px-6 py-3 text-[13px]',
   }
 
   const variantClasses = {

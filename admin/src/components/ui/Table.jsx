@@ -12,7 +12,7 @@ export const Table = ({
             {columns.map((column) => (
               <th
                 key={column.key}
-                className="px-8 py-4 text-xs font-bold font-headline uppercase tracking-widest text-secondary"
+                className="px-8 py-4 admin-table-th text-secondary"
               >
                 {column.label}
               </th>

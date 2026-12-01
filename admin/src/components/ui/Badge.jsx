@@ -4,7 +4,7 @@ export const Badge = ({
   icon,
   className = ''
 }) => {
-  const baseClasses = "inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-black font-headline uppercase tracking-widest transition-colors shadow-xs"
+  const baseClasses = "inline-flex items-center gap-1.5 px-2.5 py-1 admin-badge-text uppercase transition-colors shadow-xs"
   
   const variantClasses = {
     default: className ? '' : 'bg-surface-container text-primary', 

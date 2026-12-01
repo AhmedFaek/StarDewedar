@@ -54,10 +54,10 @@ export default function LoginPage() {
         
         {/* Header Block */}
         <div className="bg-primary-fixed p-8 text-on-surface border-b border-outline-variant/40">
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-secondary block mb-2">
+          <span className="admin-meta-text uppercase text-secondary block mb-2">
             System Authorization
           </span>
-            <h1 className="text-4xl font-black font-headline tracking-tighter text-on-surface">
+          <h1 className="admin-page-title text-on-surface">
             ADMIN LOGIN<span className="text-primary">.</span>
           </h1>
         </div>
@@ -67,19 +67,19 @@ export default function LoginPage() {
           {/* Error Message */}
           {error && (
             <div className="bg-error-container border border-error p-3 rounded">
-              <p className="text-on-error-container text-sm font-medium">{error}</p>
+              <p className="text-on-error-container admin-body-text font-medium">{error}</p>
             </div>
           )}
 
           <div>
-            <label className="text-[10px] font-bold text-secondary uppercase tracking-widest block mb-2">
+            <label className="admin-form-label text-secondary block mb-2">
               Access Email
             </label>
             <input 
               type="email" 
               required
               disabled={loading}
-              className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary font-bold focus:outline-none focus:border-primary uppercase text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary admin-input-text font-medium focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@system.com"
@@ -87,14 +87,14 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold text-secondary uppercase tracking-widest block mb-2">
+            <label className="admin-form-label text-secondary block mb-2">
               Password
             </label>
             <PasswordInput
               autoComplete="current-password"
               required
               disabled={loading}
-              className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary font-mono focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary admin-input-text font-mono focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -105,7 +105,7 @@ export default function LoginPage() {
             type="submit" 
             variant="primary"
             disabled={loading}
-            className="w-full py-4 text-sm font-black tracking-[0.2em] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-3.5 text-xs font-semibold tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'LOGGING IN...' : 'LOGIN'}
           </Button>

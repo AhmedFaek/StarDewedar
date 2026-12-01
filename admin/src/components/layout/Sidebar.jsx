@@ -50,10 +50,10 @@ export const Sidebar = ({ isOpen, onClose }) => {
       {/* Branding */}
       <div className="flex items-start justify-between gap-4 px-6 py-6 lg:py-8">
         <div>
-          <h1 className="font-headline text-xl font-black tracking-tighter text-on-surface">
+          <h1 className="font-headline text-lg font-bold tracking-tight text-on-surface">
             STAR DEWEDAR
           </h1>
-          <p className="mt-1 font-headline text-xs font-bold uppercase tracking-widest text-secondary">
+          <p className="mt-1 admin-meta-text uppercase text-secondary">
             Admin Dashboard
           </p>
         </div>
@@ -74,7 +74,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             key={item.id}
             to={item.path}
             onClick={onClose}
-            className={`flex items-center gap-3 rounded-md px-3 py-3 font-headline text-xs font-bold uppercase tracking-widest transition-smooth sm:px-4 ${
+            className={`flex items-center gap-3 rounded-md px-3 py-3 admin-nav-label uppercase transition-smooth sm:px-4 ${
               isActive(item.path)
                 ? 'text-primary bg-primary-fixed border-r-4 rtl:border-r-0 rtl:border-l-4 border-primary shadow-sm'
                 : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
@@ -97,7 +97,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         {/* Logout */}
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-3 font-headline text-xs font-bold uppercase tracking-widest text-on-surface-variant transition-smooth hover:bg-surface-container-low hover:text-primary sm:px-4"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-3 admin-nav-label uppercase text-on-surface-variant transition-smooth hover:bg-surface-container-low hover:text-primary sm:px-4"
         >
           <span className="material-symbols-outlined text-lg">logout</span>
           {t('sidebar.logout')}

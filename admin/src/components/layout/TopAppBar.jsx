@@ -41,10 +41,10 @@ export const TopAppBar = ({ onMenuClick }) => {
         {/* User Profile */}
         <div className="flex items-center gap-3">
           <div className={`${isAr ? 'text-left' : 'text-right'} hidden sm:block`}>
-            <p className="text-xs font-bold font-headline uppercase tracking-tight text-primary">
+            <p className="admin-meta-text uppercase text-primary">
               {formatRole(user?.role || 'User')}
             </p>
-            <p className="text-xs text-secondary">{user?.name || 'Admin User'}</p>
+            <p className="admin-meta-sub text-secondary">{user?.name || 'Admin User'}</p>
           </div>
           <img
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGgleX9zhqLHe1SAlaaP8fglgejG4GyTrBw5itgV1dJLNHCgGZMKi7sa4JBYaGjOD-KjrB053Qpd70gi_cDIFhxeUr_mO0BXO8jkvvVu9f8iW5PgJ7Hnb6OueGZnm8RA2BoTMjCQpiF8HtTb3oteKbxg_I-LCu98-zAnTHYmxMDN1iLIcvI_kJ9Sr2hlys7JWf37vNlKBbvONsQLkNUngVOVH8uXQMSx4kiT6Z6jehOUe_DkyJlA2QtF88ZpJlA7H9yHafyTKqjKx-"
