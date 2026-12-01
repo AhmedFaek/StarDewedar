@@ -5,6 +5,7 @@ import { clearAuth } from '../../utils/auth.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import SubmitButton from '../forms/SubmitButton.jsx'
+import PasswordInput from '../forms/PasswordInput.jsx'
 
 /**
  * ChangePasswordModal - lets an authenticated user change their password.
@@ -157,9 +158,9 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="auth-label">{t('auth.currentPassword')}</label>
-                  <input
+                  <PasswordInput
                     id="change-current-password"
-                    type="password"
+                    autoComplete="current-password"
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
@@ -172,9 +173,9 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
 
                 <div>
                   <label className="auth-label">{t('auth.newPassword')}</label>
-                  <input
+                  <PasswordInput
                     id="change-new-password"
-                    type="password"
+                    autoComplete="new-password"
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -194,9 +195,9 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
 
                 <div>
                   <label className="auth-label">{t('auth.confirmNewPassword')}</label>
-                  <input
+                  <PasswordInput
                     id="change-confirm-password"
-                    type="password"
+                    autoComplete="new-password"
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

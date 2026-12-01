@@ -58,6 +58,8 @@
     "email_placeholder": "admin@system.com",
     "password_label": "كلمة المرور",
     "password_placeholder": "••••••••",
+    "show_password": "إظهار كلمة المرور",
+    "hide_password": "إخفاء كلمة المرور",
     "submit": "تسجيل الدخول",
     "submitting": "جارِ تسجيل الدخول..."
   },

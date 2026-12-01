@@ -1,7 +1,7 @@
 // ─── Users.jsx ────────────────────────────────────────────────────────────────
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Badge } from '../components'
+import { Button, Badge, PasswordInput } from '../components'
 import { Pagination } from '../components/ui/Pagination'
 import * as userService from '../services/userService'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../utils/egyptianPhone.js'
@@ -15,7 +15,6 @@ export default function Users() {
   const [success, setSuccess] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
   const [phoneErrors, setPhoneErrors] = useState({})
   const [formData, setFormData] = useState({
     name: '',
@@ -62,7 +61,6 @@ export default function Users() {
       whatsapp_number: '',
       company_name: '',
     })
-    setShowPassword(false)
     setPhoneErrors({})
     setIsModalOpen(true)
   }
@@ -247,26 +245,17 @@ export default function Users() {
                   <label className="text-[10px] font-bold text-secondary uppercase tracking-widest block mb-2">
                     {t('users.modal.password_label')}<span className="text-red-500 ms-1">*</span>
                   </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-on-surface font-bold placeholder:text-secondary focus:outline-none focus:border-primary pr-12"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      placeholder={t('users.modal.password_placeholder')}
-                      required
-                      disabled={isSaving}
-                      minLength={8}
-                      maxLength={128}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-lg">{showPassword ? 'visibility_off' : 'visibility'}</span>
-                    </button>
-                  </div>
+                  <PasswordInput
+                    autoComplete="new-password"
+                    className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-on-surface font-bold placeholder:text-secondary focus:outline-none focus:border-primary"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    placeholder={t('users.modal.password_placeholder')}
+                    required
+                    disabled={isSaving}
+                    minLength={8}
+                    maxLength={128}
+                  />
                   <p className="mt-1.5 text-[10px] text-slate-400 tracking-wide">{t('users.modal.password_hint')}</p>
                 </div>
 

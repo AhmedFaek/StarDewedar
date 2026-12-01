@@ -628,6 +628,8 @@
     "email": "Email Address",
     "password": "Password",
     "confirmPassword": "Confirm Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": "Forgot Password?",
     "forgotPasswordTitle": "Reset Password",
     "forgotPasswordDesc": "Enter your registered email address and we'll send you a password reset link.",

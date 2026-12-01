@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '../components'
+import { Button, PasswordInput } from '../components'
 import { API_BASE_URL, HTTP_STATUS } from '../utils/constants'
 
 export default function LoginPage() {
@@ -90,8 +90,8 @@ export default function LoginPage() {
             <label className="text-[10px] font-bold text-secondary uppercase tracking-widest block mb-2">
               Password
             </label>
-            <input 
-              type="password" 
+            <PasswordInput
+              autoComplete="current-password"
               required
               disabled={loading}
               className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary font-mono focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"

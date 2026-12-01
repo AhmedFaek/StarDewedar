@@ -59,6 +59,8 @@
     "email_placeholder": "admin@system.com",
     "password_label": "Password",
     "password_placeholder": "••••••••",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
     "submit": "LOGIN",
     "submitting": "LOGGING IN..."
   },
