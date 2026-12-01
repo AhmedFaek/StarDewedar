@@ -3,6 +3,7 @@ import { getUser } from '../utils/auth'
 import {
   clearRequestDraft,
   hasDraftContent,
+  isGuestUserId,
   loadRequestDraft,
   sanitizeDraftData,
   saveRequestDraft,
@@ -12,8 +13,9 @@ const AUTOSAVE_DELAY_MS = 1000
 
 export function useRequestDraft({ formType, data, onRestore, enabled = true }) {
   const userId = useMemo(() => getUser()?.id || 'guest', [])
-  const serialized = useMemo(() => JSON.stringify(sanitizeDraftData(data)), [data])
-  const isEmpty = useMemo(() => !hasDraftContent(data), [data])
+  const isGuest = useMemo(() => isGuestUserId(userId), [userId])
+  const serialized = useMemo(() => JSON.stringify(sanitizeDraftData(data, { isGuest })), [data, isGuest])
+  const isEmpty = useMemo(() => !hasDraftContent(data, { isGuest }), [data, isGuest])
 
   const lastSavedSerializedRef = useRef('')
   const hasRestoredRef = useRef(false)

@@ -1,5 +1,6 @@
 export const DRAFT_KEY_PREFIX = 'sdc:request-draft:v1:'
-export const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000 // 14 days
+export const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000 // 14 days (logged-in users)
+export const GUEST_DRAFT_TTL_MS = 3 * 24 * 60 * 60 * 1000 // 3 days (guests)
 
 const EXCLUDED_FIELDS = new Set([
   'file',
@@ -10,15 +11,31 @@ const EXCLUDED_FIELDS = new Set([
   'sdc_ref',
 ])
 
+const GUEST_EXCLUDED_PII_FIELDS = new Set([
+  'email',
+  'phone',
+  'phone_number',
+  'whatsapp_number',
+])
+
+export function isGuestUserId(userId) {
+  return !userId || String(userId) === 'guest'
+}
+
+export function getDraftTtlMs(userId = 'guest') {
+  return isGuestUserId(userId) ? GUEST_DRAFT_TTL_MS : DRAFT_TTL_MS
+}
+
 export function buildDraftKey(formType, userId = 'guest') {
   const safeUser = userId ? String(userId) : 'guest'
   return `${DRAFT_KEY_PREFIX}${safeUser}:${formType}`
 }
 
-export function sanitizeDraftData(data = {}) {
+export function sanitizeDraftData(data = {}, { isGuest = false } = {}) {
   const clean = {}
   for (const [key, value] of Object.entries(data || {})) {
     if (EXCLUDED_FIELDS.has(key)) continue
+    if (isGuest && GUEST_EXCLUDED_PII_FIELDS.has(key)) continue
     if (typeof File !== 'undefined' && value instanceof File) continue
     if (Array.isArray(value) && value.some((v) => typeof File !== 'undefined' && v instanceof File)) continue
     clean[key] = value
@@ -26,8 +43,8 @@ export function sanitizeDraftData(data = {}) {
   return clean
 }
 
-export function hasDraftContent(data = {}) {
-  return Object.values(sanitizeDraftData(data)).some((val) => {
+export function hasDraftContent(data = {}, { isGuest = false } = {}) {
+  return Object.values(sanitizeDraftData(data, { isGuest })).some((val) => {
     if (typeof val === 'string') return val.trim().length > 0
     if (typeof val === 'boolean') return false
     return Boolean(val)
@@ -48,11 +65,12 @@ export function saveRequestDraft(formType, data, { userId = 'guest', now = Date.
     return { ok: false, error: 'STORAGE_UNAVAILABLE' }
   }
 
+  const isGuest = isGuestUserId(userId)
   const key = buildDraftKey(formType, userId)
   const payload = {
     version: 1,
     savedAt: now,
-    data: sanitizeDraftData(data),
+    data: sanitizeDraftData(data, { isGuest }),
   }
 
   try {
@@ -68,6 +86,8 @@ export function loadRequestDraft(formType, { userId = 'guest', now = Date.now(),
   const store = getSafeStorage(storage)
   if (!store) return null
 
+  const isGuest = isGuestUserId(userId)
+  const ttlMs = getDraftTtlMs(userId)
   const key = buildDraftKey(formType, userId)
   try {
     const raw = store.getItem(key)
@@ -77,13 +97,13 @@ export function loadRequestDraft(formType, { userId = 'guest', now = Date.now(),
       store.removeItem(key)
       return null
     }
-    if (now - Number(parsed.savedAt) > DRAFT_TTL_MS) {
+    if (now - Number(parsed.savedAt) > ttlMs) {
       store.removeItem(key)
       return null
     }
     return {
       savedAt: Number(parsed.savedAt),
-      data: sanitizeDraftData(parsed.data),
+      data: sanitizeDraftData(parsed.data, { isGuest }),
     }
   } catch {
     try {
@@ -121,4 +141,3 @@ export function clearAllRequestDrafts({ storage } = {}) {
     // ignore storage errors
   }
 }
-
