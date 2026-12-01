@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Badge } from '../components'
+import { Button, Badge, ImageUploadPreview } from '../components'
 import { Pagination } from '../components/ui/Pagination'
 import * as productService from '../services/productService'
 import { formatCurrency } from '../utils/helpers'
@@ -21,6 +21,24 @@ export default function ProductsPage() {
   const [formData, setFormData] = useState({ name_en: '', name_ar: '', description_en: '', description_ar: '', price: '', category_id: '' })
   const [catalogs, setCatalogs] = useState([])
   const [images, setImages] = useState([])
+  const catalogInputRef = useRef(null)
+
+  const handleCatalogChange = (e) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length > 0) {
+      setCatalogs(files)
+    }
+    if (catalogInputRef.current) {
+      catalogInputRef.current.value = ''
+    }
+  }
+
+  const handleRemoveCatalog = () => {
+    setCatalogs([])
+    if (catalogInputRef.current) {
+      catalogInputRef.current.value = ''
+    }
+  }
 
   const formatPriceInput = (raw) => {
     const digits = String(raw ?? '').replace(/[^0-9]/g, '')
@@ -96,6 +114,8 @@ export default function ProductsPage() {
         setSuccess(t('products.save_success'))
       }
       await fetchProducts()
+      setImages([])
+      setCatalogs([])
       setIsModalOpen(false)
       setTimeout(() => setSuccess(null), 3000)
     } catch (err) {
@@ -223,25 +243,56 @@ export default function ProductsPage() {
                     <textarea className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-tertiary resize-none" value={formData.description_ar} onChange={(e) => setFormData({ ...formData, description_ar: e.target.value })} placeholder="وصف المنتج بالعربية" rows="3" disabled={isSaving} />
                   </div>
                 </div>
-                {!selectedProduct?.id && (
+                {selectedProduct?.id ? (
                   <div className="pt-6 border-t border-surface-variant">
-                    <label className="admin-form-label text-tertiary block mb-4">{t('products.modal.assets_label')}</label>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <label className={`cursor-pointer bg-surface-container-low border-2 border-dashed border-surface-variant p-6 text-center hover:border-tertiary transition-all ${isSaving ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <ImageUploadPreview
+                      mode="edit"
+                      existingImages={selectedProduct.images || []}
+                      savedTitle={t('products.modal.saved_images_title')}
+                      emptySavedText={t('products.modal.no_saved_images')}
+                    />
+                  </div>
+                ) : (
+                  <div className="pt-6 border-t border-surface-variant space-y-5">
+                    <label className="admin-form-label text-tertiary block">{t('products.modal.assets_label')}</label>
+                    <div className="relative">
+                      <label className={`block cursor-pointer bg-surface-container-low border-2 border-dashed border-surface-variant p-5 text-center hover:border-tertiary transition-all ${isSaving ? 'opacity-50 pointer-events-none' : ''}`}>
                         <span className="material-symbols-outlined text-tertiary block mb-2">picture_as_pdf</span>
                         <span className="admin-badge-text uppercase text-secondary block">{catalogs.length > 0 ? catalogs[0]?.name : t('products.modal.catalog_label')}</span>
-                        <input type="file" className="hidden" accept=".pdf,application/pdf" onChange={(e) => setCatalogs(Array.from(e.target.files))} disabled={isSaving} />
+                        <input
+                          ref={catalogInputRef}
+                          type="file"
+                          className="hidden"
+                          accept=".pdf,application/pdf"
+                          onChange={handleCatalogChange}
+                          disabled={isSaving}
+                        />
                         <span className="mt-2 block admin-card-desc text-secondary">{t('products.modal.catalog_limits')}</span>
                       </label>
-                      <label className={`cursor-pointer bg-surface-container-low border-2 border-dashed border-surface-variant p-6 text-center hover:border-tertiary transition-all ${isSaving ? 'opacity-50 pointer-events-none' : ''}`}>
-                        <span className="material-symbols-outlined text-tertiary block mb-2">add_a_photo</span>
-                        <span className="admin-badge-text uppercase text-secondary block">
-                          {images.length > 0 ? t('products.modal.images_selected', { count: images.length }) : t('products.modal.images_label')}
-                        </span>
-                        <input type="file" className="hidden" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple onChange={(e) => setImages(Array.from(e.target.files))} disabled={isSaving} />
-                        <span className="mt-2 block admin-card-desc text-secondary">{t('products.modal.images_limits')}</span>
-                      </label>
+                      {catalogs.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleRemoveCatalog}
+                          disabled={isSaving}
+                          aria-label={t('products.modal.remove_catalog')}
+                          title={t('products.modal.remove_catalog')}
+                          className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded border border-error/30 bg-white px-2 py-1 admin-badge-text uppercase text-error transition-colors hover:bg-error hover:text-white disabled:opacity-50"
+                        >
+                          <span className="material-symbols-outlined text-sm leading-none" aria-hidden="true">close</span>
+                          <span>{t('products.modal.remove_catalog')}</span>
+                        </button>
+                      )}
                     </div>
+                    <ImageUploadPreview
+                      mode="create"
+                      selectedFiles={images}
+                      onFilesChange={setImages}
+                      maxFiles={5}
+                      disabled={isSaving}
+                      uploadLabel={t('products.modal.images_label')}
+                      selectedCountText={t('products.modal.images_selected', { count: images.length })}
+                      limitsText={t('products.modal.images_limits')}
+                    />
                   </div>
                 )}
               </div>

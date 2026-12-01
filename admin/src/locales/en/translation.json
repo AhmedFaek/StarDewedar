@@ -149,9 +149,12 @@
       "assets_label": "Documentation & Assets",
       "catalog_label": "Upload Catalog (PDF)",
       "catalog_limits": "PDF only; maximum 1 file at 10 MiB. Combined product files: 60 MiB.",
+      "remove_catalog": "Remove PDF",
       "images_label": "Upload Product Images",
       "images_limits": "JPEG/PNG only; maximum 5 images at 10 MiB each. Combined product files: 60 MiB.",
       "images_selected": "{{count}} Image(s) selected",
+      "saved_images_title": "Saved Product Images",
+      "no_saved_images": "No saved images for this product.",
       "submit": "Commit to System"
     }
   },
@@ -225,6 +228,8 @@
       "gallery_limits": "JPEG/PNG only; maximum 10 images at 10 MiB each, 80 MiB combined.",
       "gallery_new_images": "New Images Selected",
       "gallery_existing": "{{count}} existing photos in cloud",
+      "saved_images_title": "Saved Project Gallery",
+      "no_saved_images": "No saved images for this project.",
       "description_label": "Project Description",
       "description_placeholder": "Description",
       "submit": "Save Project Data",
@@ -589,5 +594,22 @@
       "rateLimited": "Too many message edits. Please wait a moment and try again.",
       "generic": "Failed to update message. Please try again."
     }
+  },
+  "imagePreview": {
+    "select_images": "Select Images",
+    "saved_images_title": "Saved Images",
+    "saved_count": "{{count}} saved",
+    "no_saved_images": "No saved images available.",
+    "preview_count": "Selected Preview ({{count}} / {{max}})",
+    "replace_images": "Replace",
+    "clear_all": "Clear All",
+    "remove_image": "Remove image",
+    "remove_image_aria": "Remove {{name}}",
+    "saved_image_alt": "Saved image {{index}}",
+    "selected_image_alt": "Selected image {{index}}",
+    "load_failed": "Image unavailable",
+    "invalid_type": "Only JPEG and PNG images are supported. Invalid files were skipped.",
+    "file_too_large": "Each image must be 10 MiB or smaller. Oversized files were skipped.",
+    "max_files_exceeded": "Maximum {{max}} images allowed. Extra files were skipped."
   }
 }

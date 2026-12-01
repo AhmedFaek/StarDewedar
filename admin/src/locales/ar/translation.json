@@ -151,9 +151,12 @@
       "assets_label": "المستندات والملفات",
       "catalog_label": "رفع الكتالوج (PDF)",
       "catalog_limits": "PDF فقط؛ ملف واحد بحد أقصى 10 ميجابايت. إجمالي ملفات المنتج: 60 ميجابايت.",
+      "remove_catalog": "إزالة ملف PDF",
       "images_label": "رفع صور المنتج",
       "images_limits": "JPEG أو PNG فقط؛ 5 صور كحد أقصى، 10 ميجابايت للصورة. إجمالي ملفات المنتج: 60 ميجابايت.",
       "images_selected": "{{count}} صورة مختارة",
+      "saved_images_title": "صور المنتج المحفوظة",
+      "no_saved_images": "لا توجد صور محفوظة لهذا المنتج.",
       "submit": "حفظ في النظام"
     }
   },
@@ -227,6 +230,8 @@
       "gallery_limits": "JPEG أو PNG فقط؛ 10 صور كحد أقصى، 10 ميجابايت للصورة، و80 ميجابايت إجمالًا.",
       "gallery_new_images": "صور جديدة مختارة",
       "gallery_existing": "{{count}} صورة موجودة في السحابة",
+      "saved_images_title": "معرض صور المشروع المحفوظة",
+      "no_saved_images": "لا توجد صور محفوظة لهذا المشروع.",
       "description_label": "وصف المشروع",
       "description_placeholder": "الوصف",
       "submit": "حفظ بيانات المشروع",
@@ -591,5 +596,22 @@
       "rateLimited": "عدد كبير من محاولات التعديل. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
       "generic": "تعذر تحديث الرسالة. يرجى المحاولة مرة أخرى."
     }
+  },
+  "imagePreview": {
+    "select_images": "اختيار الصور",
+    "saved_images_title": "الصور المحفوظة",
+    "saved_count": "{{count}} محفوظة",
+    "no_saved_images": "لا توجد صور محفوظة.",
+    "preview_count": "معاينة الصور المختارة ({{count}} / {{max}})",
+    "replace_images": "استبدال",
+    "clear_all": "مسح الكل",
+    "remove_image": "إزالة الصورة",
+    "remove_image_aria": "إزالة {{name}}",
+    "saved_image_alt": "صورة محفوظة {{index}}",
+    "selected_image_alt": "صورة مختارة {{index}}",
+    "load_failed": "الصورة غير متوفرة",
+    "invalid_type": "يُسمح فقط بصور JPEG وPNG. تم تخطي الملفات غير الصالحة.",
+    "file_too_large": "يجب ألا يتجاوز حجم كل صورة 10 ميجابايت. تم تخطي الملفات الكبيرة.",
+    "max_files_exceeded": "الحد الأقصى هو {{max}} صور. تم تخطي الملفات الإضافية."
   }
 }

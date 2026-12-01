@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '../components'
+import { Button, ImageUploadPreview } from '../components'
 import { Pagination } from '../components/ui/Pagination'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { getAllProjects, createProject, updateProject, deleteProject } from '../services/projectService'
@@ -14,7 +14,7 @@ export default function Projects() {
   const [currentPage, setCurrentPage] = useState(1)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
-  const [selectedImageCount, setSelectedImageCount] = useState(0)
+  const [selectedImages, setSelectedImages] = useState([])
   const [isSaving, setIsSaving] = useState(false)
   const [budgetDisplay, setBudgetDisplay] = useState('')
 
@@ -67,14 +67,14 @@ export default function Projects() {
   const openAddModal = () => {
     setSelectedProject({ title_en: '', title_ar: '', description_en: '', description_ar: '', client_name: '', budget: '', start_date: '', end_date: '', location_en: '', location_ar: '', category_id: '', images: [] })
     setBudgetDisplay('')
-    setSelectedImageCount(0)
+    setSelectedImages([])
     setIsModalOpen(true)
   }
 
   const openEditModal = (project) => {
     setSelectedProject(project)
     setBudgetDisplay(formatBudgetInput(project.budget))
-    setSelectedImageCount(0)
+    setSelectedImages([])
     setIsModalOpen(true)
   }
 
@@ -98,8 +98,11 @@ export default function Projects() {
         const updateData = Object.fromEntries(formData.entries())
         await updateProject(selectedProject.id, updateData)
       } else {
+        formData.delete('images')
+        selectedImages.forEach((img) => formData.append('images', img))
         await createProject(formData)
       }
+      setSelectedImages([])
       setIsModalOpen(false)
       fetchProjects()
     } catch (error) {
@@ -263,25 +266,29 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="admin-form-label text-tertiary mb-3 block">{t('projects.modal.gallery_label')}</label>
-                  <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                    <label className="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-surface-variant hover:border-tertiary bg-surface-container-low w-32 h-32 transition-colors">
-                      <span className="material-symbols-outlined text-tertiary">add_a_photo</span>
-                      <span className="admin-badge-text uppercase mt-2">{t('projects.modal.gallery_browse')}</span>
-                      <input type="file" name="images" multiple className="hidden" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={(e) => e.target.files && setSelectedImageCount(e.target.files.length)} />
-                    </label>
-                    <div className="flex flex-col">
-                      <span className="admin-metric-value text-primary">{selectedImageCount}</span>
-                      <span className="admin-card-label text-secondary uppercase">{t('projects.modal.gallery_new_images')}</span>
-                      <span className="mt-2 admin-card-desc text-secondary">{t('projects.modal.gallery_limits')}</span>
-                      {selectedProject?.images?.length > 0 && (
-                        <span className="admin-meta-sub text-tertiary mt-1 italic">
-                          ({t('projects.modal.gallery_existing', { count: selectedProject.images.length })})
-                        </span>
-                      )}
+                <div className="pt-4 border-t border-surface-variant">
+                  {selectedProject?.id ? (
+                    <ImageUploadPreview
+                      mode="edit"
+                      existingImages={selectedProject.images || []}
+                      savedTitle={t('projects.modal.saved_images_title')}
+                      emptySavedText={t('projects.modal.no_saved_images')}
+                    />
+                  ) : (
+                    <div className="space-y-3">
+                      <label className="admin-form-label text-tertiary block">{t('projects.modal.gallery_label')}</label>
+                      <ImageUploadPreview
+                        mode="create"
+                        selectedFiles={selectedImages}
+                        onFilesChange={setSelectedImages}
+                        maxFiles={10}
+                        disabled={isSaving}
+                        uploadLabel={t('projects.modal.gallery_browse')}
+                        selectedCountText={`${selectedImages.length} ${t('projects.modal.gallery_new_images')}`}
+                        limitsText={t('projects.modal.gallery_limits')}
+                      />
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
