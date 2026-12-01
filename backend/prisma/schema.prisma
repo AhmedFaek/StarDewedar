@@ -445,13 +445,15 @@ model Message {
   content         String? @db.VarChar(2000)
   product_id      String? // populated when message_type = "PRODUCT"
 
-  created_at DateTime @default(now())
+  created_at DateTime  @default(now())
+  edited_at  DateTime?
 
   conversation Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
   product      Product?     @relation(fields: [product_id], references: [id], onDelete: SetNull)
 
   @@index([conversation_id])
   @@index([created_at])
+  @@index([conversation_id, edited_at, id])
 }
 
 // ─── Website Analytics ────────────────────────────────────────────────────────

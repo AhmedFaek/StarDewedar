@@ -59,6 +59,8 @@
     "email_placeholder": "admin@system.com",
     "password_label": "Password",
     "password_placeholder": "••••••••",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
     "submit": "LOGIN",
     "submitting": "LOGGING IN..."
   },
@@ -567,6 +569,25 @@
     "closedBanner": "This conversation is closed.",
     "backToList": "Back to Conversations",
     "loadingConversation": "Loading conversation...",
-    "errorLoading": "Failed to load conversations"
+    "errorLoading": "Failed to load conversations",
+    "edit": "Edit",
+    "editingMessage": "Editing message",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "edited": "Edited",
+    "messageUpdated": "Message updated",
+    "charactersCount": "{{count}}/{{max}}",
+    "editErrors": {
+      "empty": "Message cannot be empty.",
+      "tooLong": "Message must be 2000 characters or less.",
+      "conversationClosed": "Cannot edit messages in a closed conversation.",
+      "windowExpired": "Messages can only be edited within 15 minutes of sending.",
+      "conflict": "This message was updated elsewhere. Please review the latest version and try again.",
+      "forbidden": "You can only edit your own messages.",
+      "notEditable": "Only text messages can be edited.",
+      "rateLimited": "Too many message edits. Please wait a moment and try again.",
+      "generic": "Failed to update message. Please try again."
+    }
   }
 }

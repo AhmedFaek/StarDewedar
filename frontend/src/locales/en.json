@@ -628,6 +628,8 @@
     "email": "Email Address",
     "password": "Password",
     "confirmPassword": "Confirm Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": "Forgot Password?",
     "forgotPasswordTitle": "Reset Password",
     "forgotPasswordDesc": "Enter your registered email address and we'll send you a password reset link.",
@@ -860,6 +862,24 @@
     "allConversations": "All Conversations",
     "backToMessages": "Back to Messages",
     "reopen": "Reopen",
-    "close": "Close"
+    "close": "Close",
+    "edit": "Edit",
+    "editingMessage": "Editing message",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "edited": "Edited",
+    "messageUpdated": "Message updated",
+    "editErrors": {
+      "empty": "Message cannot be empty.",
+      "tooLong": "Message must be 2000 characters or less.",
+      "conversationClosed": "Cannot edit messages in a closed conversation.",
+      "windowExpired": "Messages can only be edited within 15 minutes of sending.",
+      "conflict": "This message was updated elsewhere. Please refresh and try again.",
+      "forbidden": "You can only edit your own messages.",
+      "notEditable": "Only text messages can be edited.",
+      "rateLimited": "Too many message edits. Please wait a moment and try again.",
+      "generic": "Failed to update message. Please try again."
+    }
   }
 }

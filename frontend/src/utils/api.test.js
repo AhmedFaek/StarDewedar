@@ -171,3 +171,67 @@ test('Contact parses its direct fetch response once', async () => {
   assert.deepEqual(await api.sendContactMessage({ message: 'hello' }, 'token', 2000), body)
   assert.equal(state.calls.length, 1)
 })
+
+test('editConversationMessage sends PATCH with content and expected_edited_at', async () => {
+  reset()
+  const updated = { success: true, data: { id: 'm1', content: 'Updated', edited_at: '2026-12-01T12:00:00.000Z' } }
+  state.responses.push(response(updated, 200))
+
+  const result = await api.editConversationMessage('c1', 'm1', 'Updated', null)
+  assert.deepEqual(result, updated)
+  assert.equal(state.calls.length, 1)
+  assert.match(state.calls[0].url, /\/conversations\/c1\/messages\/m1$/)
+  assert.equal(state.calls[0].options.method, 'PATCH')
+  assert.equal(state.calls[0].options.headers.Authorization, 'Bearer access-token')
+  assert.deepEqual(JSON.parse(state.calls[0].options.body), {
+    content: 'Updated',
+    expected_edited_at: null,
+  })
+})
+
+test('editConversationMessage sends existing expected_edited_at timestamp and propagates 409 conflict code', async () => {
+  reset()
+  state.responses.push(
+    response({ code: 'MESSAGE_EDIT_CONFLICT', message: 'Conflict' }, 409)
+  )
+
+  await assert.rejects(
+    api.editConversationMessage('c1', 'm1', 'Updated', '2026-12-01T12:00:00.000Z'),
+    (error) => {
+      assert.equal(error.status, 409)
+      assert.equal(error.code, 'MESSAGE_EDIT_CONFLICT')
+      return true
+    }
+  )
+  assert.deepEqual(JSON.parse(state.calls[0].options.body), {
+    content: 'Updated',
+    expected_edited_at: '2026-12-01T12:00:00.000Z',
+  })
+})
+
+test('getConversationMessages serializes editedSince and editedSinceId and omits undefined params', async () => {
+  reset()
+  state.responses.push(response({ success: true, data: { messages: [] } }, 200))
+
+  await api.getConversationMessages('c1', {
+    limit: 30,
+    editedSince: '2026-12-01T12:00:00.000Z',
+    editedSinceId: undefined,
+  })
+  assert.match(
+    state.calls[0].url,
+    /\/conversations\/c1\/messages\?limit=30&editedSince=2026-12-01T12%3A00%3A00\.000Z$/
+  )
+
+  reset()
+  state.responses.push(response({ success: true, data: { messages: [] } }, 200))
+  await api.getConversationMessages('c1', {
+    limit: 30,
+    editedSince: '2026-12-01T12:00:00.000Z',
+    editedSinceId: 'msg-100',
+  })
+  assert.match(
+    state.calls[0].url,
+    /\/conversations\/c1\/messages\?limit=30&editedSince=2026-12-01T12%3A00%3A00\.000Z&editedSinceId=msg-100$/
+  )
+})

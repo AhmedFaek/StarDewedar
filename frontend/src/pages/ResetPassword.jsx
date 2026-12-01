@@ -6,6 +6,7 @@ import { api } from '../utils/api.js'
 import Header from '../components/layout/Header.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import SubmitButton from '../components/forms/SubmitButton.jsx'
+import PasswordInput from '../components/forms/PasswordInput.jsx'
 import { getApiErrorMessage } from '../utils/apiErrorHandler.js'
 import { useNotification } from '../hooks/useNotification.js'
 import { useFormSubmit } from '../hooks/useFormSubmit.js'
@@ -147,9 +148,9 @@ export default function ResetPassword() {
                       <label className="block font-headline font-bold uppercase text-[0.65rem] tracking-[0.08em] text-slate-500 mb-1">
                         {t('resetPassword.newPassword')}
                       </label>
-                      <input
+                      <PasswordInput
                         id="reset-new-password"
-                        type="password"
+                        autoComplete="new-password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -174,9 +175,9 @@ export default function ResetPassword() {
                       <label className="block font-headline font-bold uppercase text-[0.65rem] tracking-[0.08em] text-slate-500 mb-1">
                         {t('resetPassword.confirmPassword')}
                       </label>
-                      <input
+                      <PasswordInput
                         id="reset-confirm-password"
-                        type="password"
+                        autoComplete="new-password"
                         required
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}

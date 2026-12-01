@@ -25,6 +25,22 @@ const adminReplyLimiter = rateLimit({
     message: { message: 'Too many messages sent. Please slow down.' },
 })
 
+export const adminEditMessageLimiterKeyGenerator = (req) => req.user?.userId
+    ? `user:${req.user.userId}`
+    : ipKeyGenerator(getClientIp(req))
+
+// Admin edit rate limiter — 60 edits per 15 minutes
+const adminEditMessageLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: adminEditMessageLimiterKeyGenerator,
+    // X-Forwarded-For is intentionally ignored; the configured source is X-Real-IP or the socket.
+    validate: { xForwardedForHeader: false },
+    message: { message: 'Too many message edits. Please slow down.' },
+})
+
 // All dashboard routes require an authenticated admin-type user; each area
 // below additionally requires its own permission.
 router.use(auth, requireRole(...ADMIN_ROLES))
@@ -52,6 +68,15 @@ router.get('/conversations/:id/messages', validateUuidParam(), convController.ad
 
 // POST   /api/dashboard/conversations/:id/messages
 router.post('/conversations/:id/messages', adminReplyLimiter, validateUuidParam(), convController.adminSendMessage)
+
+// PATCH  /api/dashboard/conversations/:id/messages/:messageId
+router.patch(
+    '/conversations/:id/messages/:messageId',
+    adminEditMessageLimiter,
+    validateUuidParam('id'),
+    validateUuidParam('messageId'),
+    convController.adminEditMessage
+)
 
 // PATCH  /api/dashboard/conversations/:id/close
 router.patch('/conversations/:id/close', validateUuidParam(), convController.adminCloseConversation)

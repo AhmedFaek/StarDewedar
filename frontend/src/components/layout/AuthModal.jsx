@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../../utils/apiErrorHandler.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import SubmitButton from '../forms/SubmitButton.jsx'
+import PasswordInput from '../forms/PasswordInput.jsx'
 import TurnstileWidget from '../forms/TurnstileWidget.jsx'
 import PrivacyNotice from '../shared/PrivacyNotice.jsx'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
@@ -728,9 +729,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultTab =
                   </div>
                   <div>
                     <label className="auth-label">{t('auth.password')}</label>
-                    <input
+                    <PasswordInput
                       id="auth-login-password"
-                      type="password"
+                      autoComplete="current-password"
                       required
                       value={loginData.password}
                       onChange={(e) => setLoginData((prev) => ({ ...prev, password: e.target.value }))}
@@ -818,9 +819,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultTab =
                     </div>
                     <div className="col-span-2 sm:col-span-1">
                       <label className="auth-label">{t('auth.password')}</label>
-                      <input
+                      <PasswordInput
                         id="auth-reg-password"
-                        type="password"
+                        autoComplete="new-password"
                         required
                         value={regData.password}
                         onChange={(e) => setRegData((prev) => ({ ...prev, password: e.target.value }))}
@@ -838,9 +839,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultTab =
                     </div>
                     <div className="col-span-2 sm:col-span-1">
                       <label className="auth-label">{t('auth.confirmPassword')}</label>
-                      <input
+                      <PasswordInput
                         id="auth-reg-confirm"
-                        type="password"
+                        autoComplete="new-password"
                         required
                         value={regData.confirmPassword}
                         onChange={(e) => setRegData((prev) => ({ ...prev, confirmPassword: e.target.value }))}
