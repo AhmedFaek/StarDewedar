@@ -135,7 +135,12 @@ export default function Request() {
   }
 
   const [activeType, setActiveType] = useState(getInitialType)
+  const [sharedContact, setSharedContact] = useState({ fullName: '', email: '', phone: '' })
   const productId = new URLSearchParams(window.location.search).get('productId')
+
+  const handleSharedContactChange = useCallback((patch) => {
+    setSharedContact((prev) => ({ ...prev, ...patch }))
+  }, [])
 
   // Sync activeType → URL without full navigation (preserves React state)
   const handleTypeSelect = useCallback((type) => {
@@ -197,26 +202,48 @@ export default function Request() {
         {/* ── Forms ─────────────────────────────────────────────────────── */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Quote form inside unified SDC container */}
-          <div className={activeType === 'quote' ? '' : 'hidden'} aria-hidden={activeType !== 'quote'}>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+          <div
+            className={`transition-opacity duration-200 ${activeType === 'quote' ? 'opacity-100' : 'hidden opacity-0'}`}
+            aria-hidden={activeType !== 'quote'}
+          >
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] grid grid-cols-1 lg:grid-cols-12 gap-0">
               <QuoteSidebar variant="quote" />
-              <QuoteForm productId={productId} visible={activeType === 'quote'} />
+              <QuoteForm
+                productId={productId}
+                visible={activeType === 'quote'}
+                sharedContact={sharedContact}
+                onSharedContactChange={handleSharedContactChange}
+              />
             </div>
           </div>
 
           {/* BOQ form inside unified SDC container */}
-          <div className={activeType === 'boq' ? '' : 'hidden'} aria-hidden={activeType !== 'boq'}>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+          <div
+            className={`transition-opacity duration-200 ${activeType === 'boq' ? 'opacity-100' : 'hidden opacity-0'}`}
+            aria-hidden={activeType !== 'boq'}
+          >
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] grid grid-cols-1 lg:grid-cols-12 gap-0">
               <QuoteSidebar variant="boq" />
-              <BOQFormSection visible={activeType === 'boq'} />
+              <BOQFormSection
+                visible={activeType === 'boq'}
+                sharedContact={sharedContact}
+                onSharedContactChange={handleSharedContactChange}
+              />
             </div>
           </div>
 
           {/* Visit form inside unified SDC container */}
-          <div className={activeType === 'visit' ? '' : 'hidden'} aria-hidden={activeType !== 'visit'}>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+          <div
+            className={`transition-opacity duration-200 ${activeType === 'visit' ? 'opacity-100' : 'hidden opacity-0'}`}
+            aria-hidden={activeType !== 'visit'}
+          >
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_-12px_rgba(16,42,67,0.08)] grid grid-cols-1 lg:grid-cols-12 gap-0">
               <QuoteSidebar variant="visit" />
-              <VisitFormSection visible={activeType === 'visit'} />
+              <VisitFormSection
+                visible={activeType === 'visit'}
+                sharedContact={sharedContact}
+                onSharedContactChange={handleSharedContactChange}
+              />
             </div>
           </div>
 
