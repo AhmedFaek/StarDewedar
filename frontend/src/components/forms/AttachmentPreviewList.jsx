@@ -62,9 +62,6 @@ export default function AttachmentPreviewList({
 
   if (!items.length) return null
 
-  const imageItems = items.map((item, index) => ({ ...item, index })).filter((item) => item.isImage)
-  const docItems = items.map((item, index) => ({ ...item, index })).filter((item) => !item.isImage)
-
   const markFailed = (key) => {
     setFailedKeys((prev) => {
       const next = new Set(prev)
@@ -133,155 +130,88 @@ export default function AttachmentPreviewList({
         </div>
       )}
 
-      {/* Image thumbnail previews */}
-      {imageItems.length > 0 && (
-        <div className={multiple ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'grid grid-cols-1 gap-2.5'}>
-          {imageItems.map((item) => {
-            const isBroken = failedKeys.has(item.key) || !item.previewUrl
-            const style = getFileTypeStyle(item.extension)
-            return (
-              <div
-                key={item.key}
-                className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition-all duration-150"
-              >
-                <div className="aspect-[16/9] max-h-44 w-full overflow-hidden bg-slate-100">
-                  {isBroken ? (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-3 text-center text-slate-400">
-                      <Icon icon="broken_image" className="text-2xl" />
-                      <span className="text-[11px] font-body">{t('fileValidation.previewUnavailable')}</span>
-                    </div>
-                  ) : (
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name || t('fileValidation.imageAlt')}
-                      onError={() => markFailed(item.key)}
-                      className="h-full w-full object-cover"
-                    />
-                  )}
-                </div>
+      {/* Unified compact ~48px FileRows (images use compact 48x48px thumbnail, max 56px) */}
+      <div className="space-y-2">
+        {items.map((item, index) => {
+          const style = getFileTypeStyle(item.extension)
+          const isBroken = failedKeys.has(item.key) || !item.previewUrl
 
-                {/* Progress bar (ready state) */}
-                <div className="h-1 w-full bg-slate-100">
-                  <div className="h-full w-full bg-emerald-500 transition-all duration-200" />
-                </div>
-
-                <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${style.iconBg}`}>
-                      <Icon icon={style.icon} className="text-base" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-slate-800" title={item.file.name}>
-                        {item.file.name}
-                      </p>
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <span className={`inline-flex rounded border px-1.5 py-0.25 font-headline text-[10px] font-bold uppercase ${style.badge}`}>
-                          {item.extension}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-400">
-                          {item.sizeLabel}
-                        </span>
-                        <Icon icon="check_circle" className="text-emerald-600 text-xs leading-none" />
+          return (
+            <div
+              key={item.key}
+              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition-all duration-150"
+            >
+              <div className="flex min-h-[48px] items-center gap-3 px-3 py-2">
+                {item.isImage ? (
+                  <div className="h-12 w-12 max-h-[56px] max-w-[56px] shrink-0 overflow-hidden rounded-lg border border-purple-200/80 bg-slate-100">
+                    {isBroken ? (
+                      <div className="flex h-full w-full items-center justify-center text-slate-400">
+                        <Icon icon="broken_image" className="text-lg" />
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    {!multiple && onReplace && (
-                      <button
-                        type="button"
-                        onClick={onReplace}
-                        disabled={disabled}
-                        aria-label={t('fileValidation.replaceFile')}
-                        title={t('fileValidation.replaceFile')}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-                      >
-                        <Icon icon="swap_horiz" className="text-base leading-none" />
-                      </button>
+                    ) : (
+                      <img
+                        src={item.previewUrl}
+                        alt={item.file.name || t('fileValidation.imageAlt')}
+                        onError={() => markFailed(item.key)}
+                        className="h-full w-full object-cover"
+                      />
                     )}
-                    <button
-                      type="button"
-                      onClick={() => onRemove?.(item.index)}
-                      disabled={disabled}
-                      aria-label={t('fileValidation.removeFile', { name: item.file.name })}
-                      title={t('fileValidation.removeFile', { name: item.file.name })}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50"
-                    >
-                      <Icon icon="close" className="text-base leading-none" />
-                    </button>
                   </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Compact document rows (~48px height) */}
-      {docItems.length > 0 && (
-        <div className="space-y-2">
-          {docItems.map((item) => {
-            const style = getFileTypeStyle(item.extension)
-            return (
-              <div
-                key={item.key}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition-all duration-150"
-              >
-                <div className="flex min-h-[48px] items-center gap-2.5 px-3 py-2">
-                  <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${style.iconBg}`}>
+                ) : (
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${style.iconBg}`}>
                     <Icon icon={style.icon} className="text-base" />
                   </div>
+                )}
 
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-slate-800" title={item.file.name}>
-                      {item.file.name}
-                    </p>
-                    <div className="mt-0.5 flex items-center gap-2">
-                      <span className={`inline-flex rounded border px-1.5 py-0.25 font-headline text-[10px] font-bold uppercase ${style.badge}`}>
-                        {item.extension}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-slate-800" title={item.file.name}>
+                    {item.file.name}
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <span className={`inline-flex rounded border px-1.5 py-0.25 font-headline text-[10px] font-bold uppercase ${style.badge}`}>
+                      {item.extension}
+                    </span>
+                    {item.sizeLabel && (
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {item.sizeLabel}
                       </span>
-                      {item.sizeLabel && (
-                        <span className="text-[10px] font-mono text-slate-400">
-                          {item.sizeLabel}
-                        </span>
-                      )}
-                      <Icon icon="check_circle" className="text-emerald-600 text-xs leading-none" />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    {!multiple && onReplace && (
-                      <button
-                        type="button"
-                        onClick={onReplace}
-                        disabled={disabled}
-                        aria-label={t('fileValidation.replaceFile')}
-                        title={t('fileValidation.replaceFile')}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-                      >
-                        <Icon icon="swap_horiz" className="text-base leading-none" />
-                      </button>
                     )}
+                    <Icon icon="check_circle" className="text-emerald-600 text-xs leading-none" />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {!multiple && onReplace && (
                     <button
                       type="button"
-                      onClick={() => onRemove?.(item.index)}
+                      onClick={onReplace}
                       disabled={disabled}
-                      aria-label={t('fileValidation.removeFile', { name: item.file.name })}
-                      title={t('fileValidation.removeFile', { name: item.file.name })}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50"
+                      aria-label={t('fileValidation.replaceFile')}
+                      title={t('fileValidation.replaceFile')}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                     >
-                      <Icon icon="close" className="text-base leading-none" />
+                      <Icon icon="swap_horiz" className="text-base leading-none" />
                     </button>
-                  </div>
-                </div>
-                <div className="h-0.5 w-full bg-slate-100">
-                  <div className="h-full w-full bg-emerald-500 transition-all duration-200" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onRemove?.(index)}
+                    disabled={disabled}
+                    aria-label={t('fileValidation.removeFile', { name: item.file.name })}
+                    title={t('fileValidation.removeFile', { name: item.file.name })}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50"
+                  >
+                    <Icon icon="close" className="text-base leading-none" />
+                  </button>
                 </div>
               </div>
-            )
-          })}
-        </div>
-      )}
+              <div className="h-0.5 w-full bg-slate-100">
+                <div className="h-full w-full bg-emerald-500 transition-all duration-200" />
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

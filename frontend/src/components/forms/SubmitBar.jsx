@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import TurnstileRecovery from './TurnstileRecovery'
 import PrivacyNotice from '../shared/PrivacyNotice'
 import Icon from '../shared/Icon'
+import { resolveUiLanguage } from '../../utils/language'
 
 export default function SubmitBar({
   turnstileRef,
@@ -13,25 +14,31 @@ export default function SubmitBar({
   isSubmitting,
   isReady,
   missingCount = 0,
+  onFocusFirstMissing,
   submitLabel,
   loadingLabel,
   onSaveDraft,
-  draftSaved = false,
+  canSaveDraft = false,
+  draftSavedAt = null,
+  draftStorageError = '',
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = resolveUiLanguage(i18n.language)
 
-  const statusHint =
-    missingCount > 0
-      ? t('requestPage.remainingRequired', {
+  const formattedDraftTime = draftSavedAt
+    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(draftSavedAt))
+    : ''
+
+  const missingLabel =
+    missingCount === 1
+      ? t('requestPage.remainingRequiredOne', '1 required field remaining')
+      : t('requestPage.remainingRequiredMany', {
           count: missingCount,
-          defaultValue:
-            missingCount === 1
-              ? '1 required field remaining'
-              : `${missingCount} required fields remaining`,
+          defaultValue: `${missingCount} required fields remaining`,
         })
-      : !turnstileToken
-        ? t('requestPage.completeSecurityCheck', 'Complete the security check above to submit')
-        : ''
 
   return (
     <div className="pt-4 border-t border-slate-100 space-y-5">
@@ -49,7 +56,7 @@ export default function SubmitBar({
         />
       </div>
 
-      {/* Primary Submit + Optional Save as draft */}
+      {/* Primary Submit + Save as draft */}
       <div className="space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           <button
@@ -62,7 +69,7 @@ export default function SubmitBar({
                 ? 'bg-primary text-white opacity-80 cursor-wait'
                 : isReady
                   ? 'bg-primary hover:bg-primary-dark text-white hover:shadow-md active:scale-[0.99] cursor-pointer'
-                  : 'bg-primary/55 text-white hover:bg-primary/65 cursor-pointer'
+                  : 'bg-primary/50 text-white hover:bg-primary/60 cursor-pointer'
             }`}
           >
             {isSubmitting ? (
@@ -85,26 +92,56 @@ export default function SubmitBar({
             <button
               type="button"
               onClick={onSaveDraft}
-              disabled={isSubmitting}
-              className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-headline font-semibold text-slate-600 hover:text-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:opacity-50"
+              disabled={isSubmitting || !canSaveDraft}
+              className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-headline font-semibold text-slate-600 hover:text-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              <Icon icon={draftSaved ? 'check' : 'bookmark_border'} className="text-base" />
-              <span>
-                {draftSaved
-                  ? t('requestPage.draftSaved', 'Draft saved')
-                  : t('requestPage.saveAsDraft', 'Save as draft')}
-              </span>
+              <Icon icon={formattedDraftTime && !canSaveDraft ? 'check' : 'bookmark_border'} className="text-base" />
+              <span>{t('requestPage.saveAsDraft', 'Save as draft')}</span>
             </button>
           )}
         </div>
 
-        {/* Live missing-fields explanation */}
-        {statusHint && !isSubmitting && (
-          <p className="text-xs text-slate-500 font-body flex items-center gap-1.5">
-            <Icon icon="info" className="text-sm text-slate-400" />
-            <span>{statusHint}</span>
-          </p>
-        )}
+        {/* Live missing-fields link + Draft saved status */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-body">
+          {!isSubmitting && missingCount > 0 && (
+            <button
+              type="button"
+              onClick={onFocusFirstMissing}
+              className="inline-flex items-center gap-1 text-slate-600 hover:text-primary underline decoration-slate-300 underline-offset-2 transition-colors"
+            >
+              <Icon icon="info" className="text-sm text-slate-400" />
+              <span>{missingLabel}</span>
+            </button>
+          )}
+
+          {!isSubmitting && missingCount === 0 && !turnstileToken && (
+            <span className="inline-flex items-center gap-1 text-slate-500">
+              <Icon icon="shield" className="text-sm text-slate-400" />
+              <span>{t('requestPage.completeSecurityCheck', 'Complete the security check above to submit')}</span>
+            </span>
+          )}
+
+          {formattedDraftTime && !draftStorageError && (
+            <span className="inline-flex items-center gap-1 text-emerald-700">
+              <Icon icon="cloud_done" className="text-sm" />
+              <span>
+                {t('requestPage.draftSavedAt', {
+                  time: formattedDraftTime,
+                  defaultValue: `Draft saved at ${formattedDraftTime}`,
+                })}
+              </span>
+            </span>
+          )}
+
+          {draftStorageError && (
+            <span role="alert" className="inline-flex items-center gap-1 text-amber-700">
+              <Icon icon="warning" className="text-sm" />
+              <span>
+                {t('requestPage.draftStorageFailed', 'Could not save draft in browser storage.')}
+              </span>
+            </span>
+          )}
+        </div>
 
         {/* Privacy note directly below button, aligned start */}
         <div className="pt-1 text-start">
@@ -114,4 +151,3 @@ export default function SubmitBar({
     </div>
   )
 }
-

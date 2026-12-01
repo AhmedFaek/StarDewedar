@@ -155,7 +155,7 @@ export default function FileUploadField({
             {label}
             {required ? (
               <span className="text-red-500 ms-1" aria-hidden="true">*</span>
-            ) : optionalLabel ? (
+            ) : optionalLabel && !/\(optional\)|\(اختياري\)/i.test(label) ? (
               <span className="ms-1.5 font-body font-normal text-[11px] text-slate-400">
                 {optionalLabel}
               </span>

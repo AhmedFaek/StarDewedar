@@ -3,26 +3,29 @@
  *
  * Site Visit request form using the unified Request design system.
  */
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import InputField from '../forms/InputField'
 import TextAreaField from '../forms/TextAreaField'
 import FileUploadField from '../forms/FileUploadField'
-import DatePickerField, { getNextAvailableDate } from '../forms/DatePickerField'
+import DatePickerField from '../forms/DatePickerField'
 import SectionHeader from '../forms/SectionHeader'
 import FormStepper from '../forms/FormStepper'
 import SubmitBar from '../forms/SubmitBar'
 import SuccessState from '../forms/SuccessState'
+import DraftBanner from '../forms/DraftBanner'
 import EmailSuggestion from '../forms/EmailSuggestion'
 import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import { api } from '../../utils/api'
 import { isLoggedIn } from '../../utils/auth'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
+import { useRequestDraft } from '../../hooks/useRequestDraft.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const VISIT_MAX_DETAILS = 10000
 
 export default function VisitFormSection({
   visible = true,
@@ -42,17 +45,94 @@ export default function VisitFormSection({
     email: '',
     address: '',
     details: '',
-    preferred_date: getNextAvailableDate(),
+    preferred_date: '',
   })
   const [sameAsPhone, setSameAsPhone] = useState(true)
-  const [timeSlot, setTimeSlot] = useState('morning') // 'morning' | 'afternoon'
+  const [timeSlot, setTimeSlot] = useState('') // '' | 'morning' | 'afternoon'
   const [prefilled, setPrefilled] = useState({ name: false, phone_number: false, email: false })
 
   const [file, setFile] = useState(null)
   const [fileUploadKey, setFileUploadKey] = useState(0)
   const [errors, setErrors] = useState({})
-  const [draftSaved, setDraftSaved] = useState(false)
   const [submittedData, setSubmittedData] = useState(null)
+  const editedFieldsRef = useRef(new Set())
+
+  const handleRestoreDraft = useCallback((restored) => {
+    setFormData((prev) => {
+      const next = { ...prev }
+      for (const key of [
+        'factory_name',
+        'factory_activity',
+        'name',
+        'phone_number',
+        'whatsapp_number',
+        'email',
+        'address',
+        'details',
+        'preferred_date',
+      ]) {
+        if (!editedFieldsRef.current.has(key) && restored[key]) {
+          next[key] = restored[key]
+        }
+      }
+      return next
+    })
+    if (!editedFieldsRef.current.has('sameAsPhone') && typeof restored.sameAsPhone === 'boolean') {
+      setSameAsPhone(restored.sameAsPhone)
+    }
+    if (!editedFieldsRef.current.has('timeSlot') && (restored.timeSlot === 'morning' || restored.timeSlot === 'afternoon')) {
+      setTimeSlot(restored.timeSlot)
+    }
+    if (onSharedContactChange) {
+      onSharedContactChange({
+        ...(restored.name ? { fullName: restored.name } : {}),
+        ...(restored.email ? { email: restored.email } : {}),
+        ...(restored.phone_number ? { phone: restored.phone_number } : {}),
+      })
+    }
+  }, [onSharedContactChange])
+
+  const draftData = useMemo(() => ({
+    factory_name: formData.factory_name,
+    factory_activity: formData.factory_activity,
+    name: formData.name,
+    phone_number: formData.phone_number,
+    whatsapp_number: formData.whatsapp_number,
+    email: formData.email,
+    address: formData.address,
+    details: formData.details,
+    preferred_date: formData.preferred_date,
+    sameAsPhone,
+    timeSlot,
+  }), [
+    formData.factory_name,
+    formData.factory_activity,
+    formData.name,
+    formData.phone_number,
+    formData.whatsapp_number,
+    formData.email,
+    formData.address,
+    formData.details,
+    formData.preferred_date,
+    sameAsPhone,
+    timeSlot,
+  ])
+
+  const {
+    savedAt: draftSavedAt,
+    restoredAt: draftRestoredAt,
+    showRestoreBanner,
+    storageError: draftStorageError,
+    canSaveDraft,
+    saveDraftNow,
+    clearDraft,
+    dismissRestoreBanner,
+  } = useRequestDraft({
+    formType: 'visit',
+    data: draftData,
+    onRestore: handleRestoreDraft,
+    enabled: !submittedData,
+  })
 
   const [turnstileToken, setTurnstileToken] = useState(null)
   const turnstileRef = useRef(null)
@@ -154,7 +234,7 @@ export default function VisitFormSection({
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setDraftSaved(false)
+    editedFieldsRef.current.add(name)
     setFormData((prev) => ({ ...prev, [name]: value }))
     if (onSharedContactChange && (name === 'name' || name === 'email')) {
       onSharedContactChange(name === 'name' ? { fullName: value } : { email: value })
@@ -169,6 +249,7 @@ export default function VisitFormSection({
   }
 
   const applyEmailSuggestion = (email) => {
+    editedFieldsRef.current.add('email')
     setFormData((prev) => ({ ...prev, email }))
     setErrors((prev) => ({ ...prev, email: '' }))
     onSharedContactChange?.({ email })
@@ -181,7 +262,7 @@ export default function VisitFormSection({
       setErrors((prev) => ({ ...prev, [name]: t('phone.invalid') }))
       return
     }
-    setDraftSaved(false)
+    editedFieldsRef.current.add(name)
     setFormData((prev) => ({ ...prev, [name]: value }))
     if (name === 'phone_number') {
       onSharedContactChange?.({ phone: value })
@@ -192,6 +273,7 @@ export default function VisitFormSection({
   }
 
   const handleSameAsPhoneToggle = (checked) => {
+    editedFieldsRef.current.add('sameAsPhone')
     setSameAsPhone(checked)
     if (!checked) {
       setFormData((prev) => ({ ...prev, whatsapp_number: '' }))
@@ -200,19 +282,12 @@ export default function VisitFormSection({
   }
 
   const handleFilesChange = (nextFiles) => {
-    setDraftSaved(false)
     setFile(nextFiles[0] || null)
   }
 
   const resetTurnstile = () => {
     setTurnstileToken(null)
     turnstileRef.current?.reset()
-  }
-
-  const buildPreferredDateIso = (dateStr, slot) => {
-    const [y, m, d] = dateStr.split('-').map(Number)
-    const hour = slot === 'afternoon' ? 14 : 9
-    return new Date(Date.UTC(y, m - 1, d, hour, 0, 0)).toISOString()
   }
 
   const { isSubmitting, handleSubmit: submitForm } = useFormSubmit({
@@ -230,7 +305,10 @@ export default function VisitFormSection({
       payload.append('email', formData.email)
       payload.append('address', formData.address)
       payload.append('details', formData.details)
-      payload.append('preferred_date', buildPreferredDateIso(formData.preferred_date, timeSlot))
+      payload.append('preferred_date', formData.preferred_date)
+      if (timeSlot) {
+        payload.append('preferred_time_slot', timeSlot)
+      }
       payload.append('status', 'PENDING')
       if (file instanceof File) {
         payload.append('file', file)
@@ -247,23 +325,26 @@ export default function VisitFormSection({
         preferredDate: formData.preferred_date,
         timeSlotLabel: timeSlot === 'afternoon'
           ? t('requestVisit.timeSlots.afternoon', 'Afternoon (12:00 – 17:00)')
-          : t('requestVisit.timeSlots.morning', 'Morning (09:00 – 12:00)'),
+          : timeSlot === 'morning'
+            ? t('requestVisit.timeSlots.morning', 'Morning (09:00 – 12:00)')
+            : '',
       })
 
+      clearDraft()
       resetElapsedTime()
-      setFormData({
+      setFormData((prev) => ({
         factory_name: '',
         factory_activity: '',
-        name: '',
-        phone_number: '',
+        name: isLoggedIn() ? prev.name : '',
+        phone_number: isLoggedIn() ? prev.phone_number : '',
         whatsapp_number: '',
-        email: '',
+        email: isLoggedIn() ? prev.email : '',
         address: '',
         details: '',
-        preferred_date: getNextAvailableDate(),
-      })
+        preferred_date: '',
+      }))
       setSameAsPhone(true)
-      setTimeSlot('morning')
+      setTimeSlot('')
       setFile(null)
       setFileUploadKey((prev) => prev + 1)
       resetTurnstile()
@@ -314,8 +395,44 @@ export default function VisitFormSection({
   }
 
   const handleSaveDraft = () => {
-    setDraftSaved(true)
-    showSuccess(t('requestPage.draftSavedToast', 'Draft saved for this session.'))
+    const res = saveDraftNow()
+    if (res.ok) {
+      showSuccess(t('requestPage.draftSavedToast', 'Draft saved locally.'))
+    }
+  }
+
+  const handleDiscardDraft = () => {
+    clearDraft()
+    editedFieldsRef.current.clear()
+    setFormData((prev) => ({
+      factory_name: '',
+      factory_activity: '',
+      name: prefilled.name ? prev.name : '',
+      phone_number: prefilled.phone_number ? prev.phone_number : '',
+      whatsapp_number: '',
+      email: prefilled.email ? prev.email : '',
+      address: '',
+      details: '',
+      preferred_date: '',
+    }))
+    setSameAsPhone(true)
+    setTimeSlot('')
+    setErrors({})
+  }
+
+  const handleFocusFirstMissing = () => {
+    const validationErrors = validate()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      scrollToFirstError(validationErrors)
+    }
+  }
+
+  const handleStepClick = (stepId) => {
+    const el = document.getElementById(`visit-section-${stepId}`)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   // Live section completion states
@@ -368,18 +485,30 @@ export default function VisitFormSection({
               { label: t('requestVisit.factoryName'), value: submittedData.factoryName },
               { label: t('requestVisit.physicalAddress'), value: submittedData.address },
               { label: t('requestVisit.preferredDate'), value: submittedData.preferredDate },
-              { label: t('requestVisit.preferredTimeSlot', 'Preferred Time'), value: submittedData.timeSlotLabel },
+              ...(submittedData.timeSlotLabel
+                ? [{ label: t('requestVisit.preferredTimeSlot', 'Preferred Time'), value: submittedData.timeSlotLabel }]
+                : []),
             ]}
             nextSteps={[
               t('requestPage.nextSteps.visitStep1Title', 'Request received'),
               t('requestPage.nextSteps.visitStep2Title', 'Visit confirmed by phone (within 24h)'),
               t('requestPage.nextSteps.visitStep3Title', 'On-site assessment and report'),
             ]}
-            onReset={() => setSubmittedData(null)}
+            onReset={() => {
+              clearDraft()
+              setSubmittedData(null)
+            }}
           />
         ) : (
           <>
-            <FormStepper steps={stepperSteps} />
+            <FormStepper steps={stepperSteps} onStepClick={handleStepClick} />
+            {showRestoreBanner && (
+              <DraftBanner
+                restoredAt={draftRestoredAt}
+                onDiscard={handleDiscardDraft}
+                onDismiss={dismissRestoreBanner}
+              />
+            )}
             {unknownOutcome && <UnknownSubmissionOutcome requestType="visit" />}
 
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8">
@@ -388,7 +517,7 @@ export default function VisitFormSection({
               </div>
 
               {/* ─── Section 01: Facility Information ─────────────────────── */}
-              <div>
+              <div id="visit-section-facility" className="scroll-mt-28">
                 <SectionHeader
                   number="01"
                   title={t('requestVisit.section1Title')}
@@ -423,13 +552,13 @@ export default function VisitFormSection({
               </div>
 
               {/* ─── Section 02: Primary Contact ──────────────────────────── */}
-              <div>
+              <div id="visit-section-contact" className="scroll-mt-28">
                 <SectionHeader
                   number="02"
                   title={t('requestVisit.section2Title')}
                   completed={section2Valid}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                   <InputField
                     id="visit-name"
                     label={t('requestBOQ.fullName')}
@@ -462,51 +591,29 @@ export default function VisitFormSection({
                     />
                     <EmailSuggestion email={formData.email} onSelect={applyEmailSuggestion} />
                   </div>
-                  <div className="md:col-span-2 space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <InputField
-                        id="visit-phone"
-                        label={t('requestBOQ.phoneNumber')}
-                        type="tel"
-                        inputMode="tel"
-                        dir="ltr"
-                        prefix={<span className="font-mono text-xs text-slate-600" dir="ltr">EG +20</span>}
-                        placeholder="01X XXXX XXXX"
-                        name="phone_number"
-                        value={formData.phone_number}
-                        onChange={handlePhoneChange}
-                        onBlur={handleFieldBlur('phone_number')}
-                        success={isValidEgyptianPhoneNumber(formData.phone_number)}
-                        helperText={
-                          prefilled.phone_number
-                            ? t('requestPage.fromAccount', 'From your account')
-                            : t('requestPage.phoneHint', 'Format: 01X XXXX XXXX or +201XXXXXXXXX')
-                        }
-                        required
-                        error={errors.phone_number}
-                        variant="bordered"
-                      />
-
-                      {!sameAsPhone && (
-                        <InputField
-                          id="visit-whatsapp"
-                          label={t('requestVisit.whatsappNumber')}
-                          type="tel"
-                          inputMode="tel"
-                          dir="ltr"
-                          prefix={<span className="font-mono text-xs text-slate-600" dir="ltr">EG +20</span>}
-                          placeholder="01X XXXX XXXX"
-                          name="whatsapp_number"
-                          value={formData.whatsapp_number}
-                          onChange={handlePhoneChange}
-                          onBlur={handleFieldBlur('whatsapp_number')}
-                          success={Boolean(formData.whatsapp_number) && isValidEgyptianPhoneNumber(formData.whatsapp_number)}
-                          error={errors.whatsapp_number}
-                          variant="bordered"
-                        />
-                      )}
-                    </div>
-
+                  <div className="space-y-2.5">
+                    <InputField
+                      id="visit-phone"
+                      label={t('requestBOQ.phoneNumber')}
+                      type="tel"
+                      inputMode="tel"
+                      dir="ltr"
+                      prefix={<span className="font-mono text-xs text-slate-600" dir="ltr">EG +20</span>}
+                      placeholder="01X XXXX XXXX"
+                      name="phone_number"
+                      value={formData.phone_number}
+                      onChange={handlePhoneChange}
+                      onBlur={handleFieldBlur('phone_number')}
+                      success={isValidEgyptianPhoneNumber(formData.phone_number)}
+                      helperText={
+                        prefilled.phone_number
+                          ? t('requestPage.fromAccount', 'From your account')
+                          : t('requestPage.phoneHint', 'Format: 01X XXXX XXXX or +201XXXXXXXXX')
+                      }
+                      required
+                      error={errors.phone_number}
+                      variant="bordered"
+                    />
                     <label className="inline-flex items-center gap-2.5 cursor-pointer select-none min-h-[36px]">
                       <input
                         type="checkbox"
@@ -519,11 +626,29 @@ export default function VisitFormSection({
                       </span>
                     </label>
                   </div>
+                  {!sameAsPhone && (
+                    <InputField
+                      id="visit-whatsapp"
+                      label={t('requestVisit.whatsappNumber')}
+                      type="tel"
+                      inputMode="tel"
+                      dir="ltr"
+                      prefix={<span className="font-mono text-xs text-slate-600" dir="ltr">EG +20</span>}
+                      placeholder="01X XXXX XXXX"
+                      name="whatsapp_number"
+                      value={formData.whatsapp_number}
+                      onChange={handlePhoneChange}
+                      onBlur={handleFieldBlur('whatsapp_number')}
+                      success={Boolean(formData.whatsapp_number) && isValidEgyptianPhoneNumber(formData.whatsapp_number)}
+                      error={errors.whatsapp_number}
+                      variant="bordered"
+                    />
+                  )}
                 </div>
               </div>
 
               {/* ─── Section 03: Visit Logistics & Details ────────────────── */}
-              <div>
+              <div id="visit-section-logistics" className="scroll-mt-28">
                 <SectionHeader
                   number="03"
                   title={t('requestVisit.section3Title')}
@@ -557,12 +682,15 @@ export default function VisitFormSection({
                     />
                   </div>
 
-                  {/* Preferred time slot selector */}
+                  {/* Preferred time slot selector (optional) */}
                   <div>
                     <span className="block font-headline font-semibold text-xs sm:text-[13px] tracking-wide text-slate-700 mb-2">
                       {t('requestVisit.preferredTimeSlot', 'Preferred Time Slot')}
+                      <span className="text-slate-400 font-normal ms-1.5">
+                        {t('requestPage.optionalTag', '(optional)')}
+                      </span>
                     </span>
-                    <div className="grid grid-cols-2 gap-3 max-w-md" role="radiogroup" aria-label={t('requestVisit.preferredTimeSlot', 'Preferred Time Slot')}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md" role="radiogroup" aria-label={t('requestVisit.preferredTimeSlot', 'Preferred Time Slot')}>
                       {[
                         { id: 'morning', label: t('requestVisit.timeSlots.morning', 'Morning (09:00 – 12:00)') },
                         { id: 'afternoon', label: t('requestVisit.timeSlots.afternoon', 'Afternoon (12:00 – 17:00)') },
@@ -574,14 +702,20 @@ export default function VisitFormSection({
                             type="button"
                             role="radio"
                             aria-checked={active}
-                            onClick={() => setTimeSlot(slot.id)}
-                            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
+                            onClick={() => {
+                              editedFieldsRef.current.add('timeSlot')
+                              setTimeSlot((prev) => (prev === slot.id ? '' : slot.id))
+                            }}
+                            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
                               active
-                                ? 'border-primary bg-primary/10 text-primary font-semibold'
-                                : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-white hover:border-slate-300'
+                                ? 'border-primary bg-primary text-white font-semibold shadow-sm'
+                                : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-white hover:border-slate-300'
                             }`}
                           >
-                            {slot.label}
+                            {active && (
+                              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                            )}
+                            <span>{slot.label}</span>
                           </button>
                         )
                       })}
@@ -597,7 +731,7 @@ export default function VisitFormSection({
                     onChange={handleChange}
                     onBlur={handleFieldBlur('details')}
                     rows={4}
-                    maxLength={1000}
+                    maxLength={VISIT_MAX_DETAILS}
                     showCharCount
                     autoGrow
                     required
@@ -627,10 +761,13 @@ export default function VisitFormSection({
                 isSubmitting={isSubmitting}
                 isReady={isReady}
                 missingCount={missingCount}
+                onFocusFirstMissing={handleFocusFirstMissing}
                 submitLabel={t('requestVisit.submitButton')}
                 loadingLabel={t('requestQuote.submitting')}
                 onSaveDraft={handleSaveDraft}
-                draftSaved={draftSaved}
+                canSaveDraft={canSaveDraft}
+                draftSavedAt={draftSavedAt}
+                draftStorageError={draftStorageError}
               />
             </form>
           </>

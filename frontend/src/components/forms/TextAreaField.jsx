@@ -18,7 +18,7 @@ export default function TextAreaField({
       {label && (
         <label
           htmlFor={areaId}
-          className="font-headline font-bold uppercase text-[11px] sm:text-xs tracking-wider text-slate-700 mb-1.5 flex items-center justify-between"
+          className="font-headline font-semibold text-xs sm:text-[13px] tracking-wide text-slate-700 mb-1.5 flex items-center justify-between"
         >
           <span>
             {label}

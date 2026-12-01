@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import InputField from '../forms/InputField'
 import TextAreaField from '../forms/TextAreaField'
@@ -8,12 +8,14 @@ import SectionHeader from '../forms/SectionHeader'
 import FormStepper from '../forms/FormStepper'
 import SubmitBar from '../forms/SubmitBar'
 import SuccessState from '../forms/SuccessState'
+import DraftBanner from '../forms/DraftBanner'
 import EmailSuggestion from '../forms/EmailSuggestion'
 import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import { api } from '../../utils/api'
 import { isLoggedIn } from '../../utils/auth'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
+import { useRequestDraft } from '../../hooks/useRequestDraft.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
 import { resolveUiLanguage } from '../../utils/language'
@@ -45,8 +47,54 @@ export default function QuoteForm({
   const [prefilled, setPrefilled] = useState({ first_name: false, last_name: false, email: false, phone: false })
   const [errors, setErrors] = useState({})
   const [fileUploadKey, setFileUploadKey] = useState(0)
-  const [draftSaved, setDraftSaved] = useState(false)
   const [submittedData, setSubmittedData] = useState(null)
+  const editedFieldsRef = useRef(new Set())
+
+  const handleRestoreDraft = useCallback((restored) => {
+    setFormData((prev) => {
+      const next = { ...prev }
+      for (const key of ['first_name', 'last_name', 'phone', 'email', 'product_id', 'custom_product_name', 'details']) {
+        if (!editedFieldsRef.current.has(key) && restored[key]) {
+          next[key] = restored[key]
+        }
+      }
+      return next
+    })
+    if (onSharedContactChange) {
+      const fullName = `${restored.first_name || ''} ${restored.last_name || ''}`.trim()
+      onSharedContactChange({
+        ...(fullName ? { fullName } : {}),
+        ...(restored.email ? { email: restored.email } : {}),
+        ...(restored.phone ? { phone: restored.phone } : {}),
+      })
+    }
+  }, [onSharedContactChange])
+
+  const draftData = useMemo(() => ({
+    first_name: formData.first_name,
+    last_name: formData.last_name,
+    phone: formData.phone,
+    email: formData.email,
+    product_id: formData.product_id,
+    custom_product_name: formData.custom_product_name,
+    details: formData.details,
+  }), [formData.first_name, formData.last_name, formData.phone, formData.email, formData.product_id, formData.custom_product_name, formData.details])
+
+  const {
+    savedAt: draftSavedAt,
+    restoredAt: draftRestoredAt,
+    showRestoreBanner,
+    storageError: draftStorageError,
+    canSaveDraft,
+    saveDraftNow,
+    clearDraft,
+    dismissRestoreBanner,
+  } = useRequestDraft({
+    formType: 'quote',
+    data: draftData,
+    onRestore: handleRestoreDraft,
+    enabled: !submittedData,
+  })
 
   const [turnstileToken, setTurnstileToken] = useState(null)
   const turnstileRef = useRef(null)
@@ -153,7 +201,7 @@ export default function QuoteForm({
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setDraftSaved(false)
+    editedFieldsRef.current.add(name)
     setFormData((prev) => {
       const next = { ...prev, [name]: value }
       if (onSharedContactChange && (name === 'email' || name === 'first_name' || name === 'last_name')) {
@@ -174,6 +222,7 @@ export default function QuoteForm({
   }
 
   const applyEmailSuggestion = (email) => {
+    editedFieldsRef.current.add('email')
     setFormData((prev) => ({ ...prev, email }))
     setErrors((prev) => ({ ...prev, email: '' }))
     onSharedContactChange?.({ email })
@@ -185,7 +234,7 @@ export default function QuoteForm({
       setErrors((prev) => ({ ...prev, phone: t('phone.invalid') }))
       return
     }
-    setDraftSaved(false)
+    editedFieldsRef.current.add('phone')
     setFormData((prev) => ({ ...prev, phone: value }))
     onSharedContactChange?.({ phone: value })
     if (errors.phone) {
@@ -194,17 +243,20 @@ export default function QuoteForm({
   }
 
   const handleFilesChange = (nextFiles) => {
-    setDraftSaved(false)
     const nextFile = nextFiles[0] || null
     setFormData((prev) => ({ ...prev, file_url: nextFile }))
   }
 
   const appendScopeHint = (hintText) => {
+    editedFieldsRef.current.add('details')
     setFormData((prev) => {
-      const current = prev.details.trim()
+      const current = prev.details || ''
+      if (current.toLowerCase().includes(hintText.toLowerCase())) {
+        return prev
+      }
       const addition = `${hintText}: `
-      const next = current ? `${prev.details}\n${addition}` : addition
-      return { ...prev, details: next.slice(0, 1000) }
+      const next = current.trim() ? `${current}\n${addition}` : addition
+      return { ...prev, details: next.slice(0, 10000) }
     })
   }
 
@@ -261,6 +313,7 @@ export default function QuoteForm({
         fileName: formData.file_url?.name || '',
       })
 
+      clearDraft()
       resetElapsedTime()
       setFormData((prev) => ({
         ...prev,
@@ -318,8 +371,39 @@ export default function QuoteForm({
   }
 
   const handleSaveDraft = () => {
-    setDraftSaved(true)
-    showSuccess(t('requestPage.draftSavedToast', 'Draft saved for this session.'))
+    const res = saveDraftNow()
+    if (res.ok) {
+      showSuccess(t('requestPage.draftSavedToast', 'Draft saved.'))
+    } else if (res.error && res.error !== 'EMPTY') {
+      showError(t('requestPage.draftStorageFailed', 'Could not save draft in browser storage.'))
+    }
+  }
+
+  const handleDiscardDraft = () => {
+    clearDraft()
+    editedFieldsRef.current.clear()
+    setFormData((prev) => ({
+      first_name: isLoggedIn() && prefilled.first_name ? prev.first_name : '',
+      last_name: isLoggedIn() && prefilled.last_name ? prev.last_name : '',
+      phone: isLoggedIn() && prefilled.phone ? prev.phone : '',
+      email: isLoggedIn() && prefilled.email ? prev.email : '',
+      product_id: productId || '',
+      custom_product_name: '',
+      details: '',
+      file_url: null,
+    }))
+    setErrors({})
+  }
+
+  const handleFocusFirstMissing = () => {
+    const validationErrors = validate()
+    setErrors(validationErrors)
+    scrollToFirstError(validationErrors)
+  }
+
+  const handleStepClick = (stepId) => {
+    const el = formRef.current?.querySelector(`#quote-section-${stepId}`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   // Live section completion states
@@ -345,7 +429,7 @@ export default function QuoteForm({
   const stepperSteps = [
     { id: 'contact', label: t('requestQuote.step1', 'Contact'), completed: section1Valid, active: !section1Valid },
     { id: 'project', label: t('requestQuote.step2', 'Project'), completed: section2Valid, active: section1Valid && !section2Valid },
-    { id: 'documents', label: t('requestQuote.step3', 'Documents'), completed: section3Complete, active: section1Valid && section2Valid },
+    { id: 'documents', label: t('requestQuote.step3', 'Documents'), completed: section3Complete, optional: true, active: section1Valid && section2Valid },
   ]
 
   const scopeHints = [
@@ -376,11 +460,21 @@ export default function QuoteForm({
               t('requestPage.nextSteps.quoteStep2Title', 'Engineering review (within 24 hours)'),
               t('requestPage.nextSteps.quoteStep3Title', 'Quote delivered'),
             ]}
-            onReset={() => setSubmittedData(null)}
+            onReset={() => {
+              clearDraft()
+              setSubmittedData(null)
+            }}
           />
         ) : (
           <>
-            <FormStepper steps={stepperSteps} />
+            <FormStepper steps={stepperSteps} onStepClick={handleStepClick} />
+            {showRestoreBanner && (
+              <DraftBanner
+                restoredAt={draftRestoredAt}
+                onDiscard={handleDiscardDraft}
+                onDismiss={dismissRestoreBanner}
+              />
+            )}
             {unknownOutcome && <UnknownSubmissionOutcome requestType="quote" />}
 
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8">
@@ -389,7 +483,7 @@ export default function QuoteForm({
               </div>
 
               {/* ─── Section 01: Contact ──────────────────────────────────── */}
-              <div>
+              <div id="quote-section-contact">
                 <SectionHeader
                   number="01"
                   title={t('requestQuote.section1Title', 'Contact Information')}
@@ -467,7 +561,7 @@ export default function QuoteForm({
               </div>
 
               {/* ─── Section 02: Project ──────────────────────────────────── */}
-              <div>
+              <div id="quote-section-project">
                 <SectionHeader
                   number="02"
                   title={t('requestQuote.section2Title', 'Project Specifications')}
@@ -510,7 +604,7 @@ export default function QuoteForm({
                       onChange={handleInputChange}
                       onBlur={handleFieldBlur('details')}
                       rows={4}
-                      maxLength={1000}
+                      maxLength={10000}
                       showCharCount
                       autoGrow
                       required
@@ -536,7 +630,7 @@ export default function QuoteForm({
               </div>
 
               {/* ─── Section 03: Documents ────────────────────────────────── */}
-              <div>
+              <div id="quote-section-documents">
                 <SectionHeader
                   number="03"
                   title={t('requestQuote.section3Title', 'Supporting Documents')}
@@ -564,10 +658,13 @@ export default function QuoteForm({
                 isSubmitting={isSubmitting}
                 isReady={isReady}
                 missingCount={missingCount}
+                onFocusFirstMissing={handleFocusFirstMissing}
                 submitLabel={t('requestQuote.submitRequest')}
                 loadingLabel={t('requestQuote.submitting')}
                 onSaveDraft={handleSaveDraft}
-                draftSaved={draftSaved}
+                canSaveDraft={canSaveDraft}
+                draftSavedAt={draftSavedAt}
+                draftStorageError={draftStorageError}
               />
             </form>
           </>

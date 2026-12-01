@@ -3,7 +3,7 @@
  *
  * BOQ (Bill of Quantities) request form using the unified Request design system.
  */
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import InputField from '../forms/InputField'
 import SearchableSelect from '../forms/SearchableSelect'
@@ -13,6 +13,7 @@ import SectionHeader from '../forms/SectionHeader'
 import FormStepper from '../forms/FormStepper'
 import SubmitBar from '../forms/SubmitBar'
 import SuccessState from '../forms/SuccessState'
+import DraftBanner from '../forms/DraftBanner'
 import EmailSuggestion from '../forms/EmailSuggestion'
 import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import { api } from '../../utils/api'
@@ -20,11 +21,13 @@ import { isLoggedIn } from '../../utils/auth'
 import { validateBOQFile } from '../../utils/fileValidation'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
+import { useRequestDraft } from '../../hooks/useRequestDraft.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
 
 const BOQ_ACCEPT = '.pdf,.xls,.xlsx,.csv'
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const BOQ_MAX_REQUIREMENTS = 10000
 
 export default function BOQFormSection({
   visible = true,
@@ -50,8 +53,75 @@ export default function BOQFormSection({
   const [boqFile, setBoqFile] = useState(null)
   const [supportingFiles, setSupportingFiles] = useState([])
   const [errors, setErrors] = useState({})
-  const [draftSaved, setDraftSaved] = useState(false)
   const [submittedData, setSubmittedData] = useState(null)
+  const editedFieldsRef = useRef(new Set())
+
+  const handleRestoreDraft = useCallback((restored) => {
+    setFormData((prev) => {
+      const next = { ...prev }
+      for (const key of [
+        'name',
+        'company_name',
+        'email',
+        'phone',
+        'project_name',
+        'project_location',
+        'project_type',
+        'custom_project_type',
+        'additional_requirements',
+      ]) {
+        if (!editedFieldsRef.current.has(key) && restored[key]) {
+          next[key] = restored[key]
+        }
+      }
+      return next
+    })
+    if (onSharedContactChange) {
+      onSharedContactChange({
+        ...(restored.name ? { fullName: restored.name } : {}),
+        ...(restored.email ? { email: restored.email } : {}),
+        ...(restored.phone ? { phone: restored.phone } : {}),
+      })
+    }
+  }, [onSharedContactChange])
+
+  const draftData = useMemo(() => ({
+    name: formData.name,
+    company_name: formData.company_name,
+    email: formData.email,
+    phone: formData.phone,
+    project_name: formData.project_name,
+    project_location: formData.project_location,
+    project_type: formData.project_type,
+    custom_project_type: formData.custom_project_type,
+    additional_requirements: formData.additional_requirements,
+  }), [
+    formData.name,
+    formData.company_name,
+    formData.email,
+    formData.phone,
+    formData.project_name,
+    formData.project_location,
+    formData.project_type,
+    formData.custom_project_type,
+    formData.additional_requirements,
+  ])
+
+  const {
+    savedAt: draftSavedAt,
+    restoredAt: draftRestoredAt,
+    showRestoreBanner,
+    storageError: draftStorageError,
+    canSaveDraft,
+    saveDraftNow,
+    clearDraft,
+    dismissRestoreBanner,
+  } = useRequestDraft({
+    formType: 'boq',
+    data: draftData,
+    onRestore: handleRestoreDraft,
+    enabled: !submittedData,
+  })
 
   const [boqUploadKey, setBoqUploadKey] = useState(0)
   const [supportingUploadKey, setSupportingUploadKey] = useState(0)
@@ -142,7 +212,7 @@ export default function BOQFormSection({
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setDraftSaved(false)
+    editedFieldsRef.current.add(name)
     setFormData((prev) => ({ ...prev, [name]: value }))
     if (onSharedContactChange && (name === 'name' || name === 'email')) {
       onSharedContactChange(name === 'name' ? { fullName: value } : { email: value })
@@ -157,6 +227,7 @@ export default function BOQFormSection({
   }
 
   const applyEmailSuggestion = (email) => {
+    editedFieldsRef.current.add('email')
     setFormData((prev) => ({ ...prev, email }))
     setErrors((prev) => ({ ...prev, email: '' }))
     onSharedContactChange?.({ email })
@@ -168,7 +239,7 @@ export default function BOQFormSection({
       setErrors((prev) => ({ ...prev, phone: t('phone.invalid') }))
       return
     }
-    setDraftSaved(false)
+    editedFieldsRef.current.add('phone')
     setFormData((prev) => ({ ...prev, phone: value }))
     onSharedContactChange?.({ phone: value })
     if (errors.phone) {
@@ -177,7 +248,6 @@ export default function BOQFormSection({
   }
 
   const handleBOQFilesChange = (nextFiles) => {
-    setDraftSaved(false)
     const nextFile = nextFiles[0] || null
     setBoqFile(nextFile)
     if (nextFile && errors.boq_file) {
@@ -186,7 +256,6 @@ export default function BOQFormSection({
   }
 
   const handleSupportingFilesChange = (nextFiles) => {
-    setDraftSaved(false)
     setSupportingFiles(nextFiles)
   }
 
@@ -216,6 +285,7 @@ export default function BOQFormSection({
       const combinedRequirements = [customTypeNote, formData.additional_requirements.trim()]
         .filter(Boolean)
         .join('\n')
+        .slice(0, BOQ_MAX_REQUIREMENTS)
 
       if (combinedRequirements) {
         payload.append('additional_requirements', combinedRequirements)
@@ -239,6 +309,7 @@ export default function BOQFormSection({
         supportingCount: supportingFiles.length,
       })
 
+      clearDraft()
       resetElapsedTime()
       setFormData((prev) => ({
         name: isLoggedIn() ? prev.name : '',
@@ -305,9 +376,49 @@ export default function BOQFormSection({
   }
 
   const handleSaveDraft = () => {
-    setDraftSaved(true)
-    showSuccess(t('requestPage.draftSavedToast', 'Draft saved for this session.'))
+    const res = saveDraftNow()
+    if (res.ok) {
+      showSuccess(t('requestPage.draftSavedToast', 'Draft saved locally.'))
+    }
   }
+
+  const handleDiscardDraft = () => {
+    clearDraft()
+    editedFieldsRef.current.clear()
+    setFormData((prev) => ({
+      name: prefilled.name ? prev.name : '',
+      company_name: prefilled.company_name ? prev.company_name : '',
+      email: prefilled.email ? prev.email : '',
+      phone: prefilled.phone ? prev.phone : '',
+      project_name: '',
+      project_location: '',
+      project_type: '',
+      custom_project_type: '',
+      additional_requirements: '',
+    }))
+    setErrors({})
+  }
+
+  const handleFocusFirstMissing = () => {
+    const validationErrors = validate()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      scrollToFirstError(validationErrors)
+    }
+  }
+
+  const handleStepClick = (stepId) => {
+    const el = document.getElementById(`boq-section-${stepId}`)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  const customTypePrefix =
+    formData.project_type === 'other' && formData.custom_project_type.trim()
+      ? `[${t('requestBOQ.customProjectType', 'Project type')}: ${formData.custom_project_type.trim()}]\n`
+      : ''
+  const maxRequirementsLength = Math.max(0, BOQ_MAX_REQUIREMENTS - customTypePrefix.length)
 
   const projectTypeOptions = [
     { value: 'industrial',      label: t('requestBOQ.projectTypes.industrial') },
@@ -384,11 +495,21 @@ export default function BOQFormSection({
               t('requestPage.nextSteps.boqStep2Title', 'BOQ review (24–48h)'),
               t('requestPage.nextSteps.boqStep3Title', 'Itemized quote delivered'),
             ]}
-            onReset={() => setSubmittedData(null)}
+            onReset={() => {
+              clearDraft()
+              setSubmittedData(null)
+            }}
           />
         ) : (
           <>
-            <FormStepper steps={stepperSteps} />
+            <FormStepper steps={stepperSteps} onStepClick={handleStepClick} />
+            {showRestoreBanner && (
+              <DraftBanner
+                restoredAt={draftRestoredAt}
+                onDiscard={handleDiscardDraft}
+                onDismiss={dismissRestoreBanner}
+              />
+            )}
             {unknownOutcome && <UnknownSubmissionOutcome requestType="boq" />}
 
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8">
@@ -397,7 +518,7 @@ export default function BOQFormSection({
               </div>
 
               {/* ─── Section 01: Customer Information ─────────────────────── */}
-              <div>
+              <div id="boq-section-customer" className="scroll-mt-28">
                 <SectionHeader
                   number="01"
                   title={t('requestBOQ.section1Title')}
@@ -475,7 +596,7 @@ export default function BOQFormSection({
               </div>
 
               {/* ─── Section 02: Project Details ──────────────────────────── */}
-              <div>
+              <div id="boq-section-project" className="scroll-mt-28">
                 <SectionHeader
                   number="02"
                   title={t('requestBOQ.section2Title')}
@@ -532,6 +653,7 @@ export default function BOQFormSection({
                         placeholder={t('requestBOQ.customProjectTypePlaceholder', 'e.g. Water treatment facility')}
                         value={formData.custom_project_type}
                         onChange={handleChange}
+                        maxLength={100}
                         variant="bordered"
                       />
                     </div>
@@ -540,7 +662,7 @@ export default function BOQFormSection({
               </div>
 
               {/* ─── Section 03: BOQ & Supporting Documents ───────────────── */}
-              <div>
+              <div id="boq-section-documents" className="scroll-mt-28">
                 <SectionHeader
                   number="03"
                   title={t('requestBOQ.section3Title')}
@@ -594,7 +716,7 @@ export default function BOQFormSection({
                     value={formData.additional_requirements}
                     onChange={handleChange}
                     rows={4}
-                    maxLength={1000}
+                    maxLength={maxRequirementsLength}
                     showCharCount
                     autoGrow
                   />
@@ -611,10 +733,13 @@ export default function BOQFormSection({
                 isSubmitting={isSubmitting}
                 isReady={isReady}
                 missingCount={missingCount}
+                onFocusFirstMissing={handleFocusFirstMissing}
                 submitLabel={t('requestBOQ.submitButton')}
                 loadingLabel={t('requestBOQ.submitting')}
                 onSaveDraft={handleSaveDraft}
-                draftSaved={draftSaved}
+                canSaveDraft={canSaveDraft}
+                draftSavedAt={draftSavedAt}
+                draftStorageError={draftStorageError}
               />
             </form>
           </>
