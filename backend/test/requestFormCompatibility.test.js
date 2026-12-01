@@ -3,7 +3,12 @@ import { mock, test } from 'node:test'
 
 import { createQuoteRequestSchema } from '../src/modules/quoteRequests/quote.validation.js'
 import { createBOQRequestSchema } from '../src/modules/boqRequests/boq.validation.js'
-import { createVisitRequestSchema } from '../src/modules/visitRequests/visit.validation.js'
+import {
+    createVisitRequestSchema,
+    extractCalendarDate,
+    getCairoDateString,
+    isPreferredDateOnOrAfterCairoToday,
+} from '../src/modules/visitRequests/visit.validation.js'
 import { validateUploadedFile } from '../src/utils/uploadValidation.js'
 import { formatDateOnly } from '../src/utils/email.template.js'
 
@@ -121,6 +126,70 @@ test('Visit validation: accepts plain YYYY-MM-DD date + preferred_time_slot, han
         details: 'Inspect main switchgear room.',
     })
     assert.equal(invalidTimeSlot.success, false)
+
+    // Old cached frontends omitting preferred_time_slot must still succeed
+    const withoutTimeSlot = createVisitRequestSchema.safeParse({
+        factory_name: 'Northern Works',
+        factory_activity: 'Manufacturing',
+        name: 'Ahmed Khaled',
+        phone_number: '01012345678',
+        email: 'ahmed@example.com',
+        address: '10th of Ramadan Industrial Zone',
+        preferred_date: getCairoDateString(),
+        details: 'Inspect main switchgear room.',
+    })
+    assert.equal(withoutTimeSlot.success, true)
+    assert.equal(withoutTimeSlot.data.preferred_time_slot, undefined)
+})
+
+test('Visit date validation: Africa/Cairo calendar dates, impossible dates, 13:00 UTC, and Cairo midnight (UTC+2 & DST UTC+3)', () => {
+    // Impossible calendar dates are rejected
+    assert.equal(extractCalendarDate('2026-02-31'), null)
+    assert.equal(extractCalendarDate('2026-04-31'), null)
+    assert.equal(extractCalendarDate('2026-13-01'), null)
+    assert.equal(
+        createVisitRequestSchema.safeParse({
+            factory_name: 'Northern Works',
+            factory_activity: 'Manufacturing',
+            name: 'Ahmed Khaled',
+            phone_number: '01012345678',
+            email: 'ahmed@example.com',
+            address: '10th of Ramadan Industrial Zone',
+            preferred_date: '2026-02-31',
+            details: 'Inspect main switchgear room.',
+        }).success,
+        false
+    )
+
+    // Mocked clock at 13:00 UTC (16:00 Cairo DST): today is valid, yesterday is rejected
+    const clock13Utc = new Date('2026-06-15T13:00:00Z')
+    assert.equal(getCairoDateString(clock13Utc), '2026-06-15')
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-15', clock13Utc), true)
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-16', clock13Utc), true)
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-14', clock13Utc), false)
+
+    // Around Cairo midnight in winter (UTC+2): 21:59:59Z is 23:59:59 Cairo (still Jan 15)
+    const beforeWinterMidnight = new Date('2026-01-15T21:59:59Z')
+    assert.equal(getCairoDateString(beforeWinterMidnight), '2026-01-15')
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-01-15', beforeWinterMidnight), true)
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-01-14', beforeWinterMidnight), false)
+
+    // 22:00:01Z is 00:00:01 Cairo (now Jan 16)
+    const afterWinterMidnight = new Date('2026-01-15T22:00:01Z')
+    assert.equal(getCairoDateString(afterWinterMidnight), '2026-01-16')
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-01-15', afterWinterMidnight), false)
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-01-16', afterWinterMidnight), true)
+
+    // Around Cairo midnight in summer DST (UTC+3): 20:59:59Z is 23:59:59 Cairo (still Jun 15)
+    const beforeSummerMidnight = new Date('2026-06-15T20:59:59Z')
+    assert.equal(getCairoDateString(beforeSummerMidnight), '2026-06-15')
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-15', beforeSummerMidnight), true)
+
+    // 21:00:01Z is 00:00:01 Cairo (now Jun 16)
+    const afterSummerMidnight = new Date('2026-06-15T21:00:01Z')
+    assert.equal(getCairoDateString(afterSummerMidnight), '2026-06-16')
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-15', afterSummerMidnight), false)
+    assert.equal(isPreferredDateOnOrAfterCairoToday('2026-06-16', afterSummerMidnight), true)
 })
 
 test('Upload byte validation: accepts valid PDF, rejects wrong type (.dwg) and empty 0-byte file with 400 INVALID_UPLOAD', async () => {

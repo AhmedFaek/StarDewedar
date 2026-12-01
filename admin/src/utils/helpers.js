@@ -19,7 +19,7 @@ export const formatCurrency = (value) => {
  * @param {string|Date} date - Date to format
  * @returns {string} Formatted date string
  */
-export const formatDate = (date, locale = 'en-US') => {
+export const formatDate = (date, locale = 'en-US', timeZone) => {
     if (!date) return '—'
     const validLocale = locale === 'ar' ? 'ar-EG' : locale
     try {
@@ -29,6 +29,7 @@ export const formatDate = (date, locale = 'en-US') => {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
+            ...(timeZone ? { timeZone } : {}),
         }).format(d)
     } catch {
         return String(date)
