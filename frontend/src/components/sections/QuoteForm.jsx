@@ -12,7 +12,6 @@ import PrivacyNotice from '../shared/PrivacyNotice'
 import UnknownSubmissionOutcome from '../forms/UnknownSubmissionOutcome'
 import { api } from '../../utils/api'
 import { isLoggedIn } from '../../utils/auth'
-import { validateUploadFile } from '../../utils/fileValidation'
 import { useFormSubmit } from '../../hooks/useFormSubmit.js'
 import { useFormElapsedTime } from '../../hooks/useFormElapsedTime.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
@@ -33,7 +32,6 @@ export default function QuoteForm({ productId = null, visible = true }) {
     file_url: null,
   })
 
-  const [fileName, setFileName] = useState('')
   const [errors, setErrors] = useState({})
   const [fileUploadKey, setFileUploadKey] = useState(0)
 
@@ -117,22 +115,9 @@ export default function QuoteForm({ productId = null, visible = true }) {
     }))
   }
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      // FileUploadField already validates, but double-check here
-      const { valid } = validateUploadFile(file, t)
-      if (!valid) {
-        setFileName('')
-        setFormData((prev) => ({ ...prev, file_url: null }))
-        return
-      }
-      setFileName(file.name)
-      setFormData((prev) => ({ ...prev, file_url: file }))
-    } else {
-      setFileName('')
-      setFormData((prev) => ({ ...prev, file_url: null }))
-    }
+  const handleFilesChange = (nextFiles) => {
+    const nextFile = nextFiles[0] || null
+    setFormData((prev) => ({ ...prev, file_url: nextFile }))
   }
 
   // Reset Turnstile widget (called after success or failure requiring re-verification)
@@ -173,7 +158,6 @@ export default function QuoteForm({ productId = null, visible = true }) {
         details: '',
         file_url: null,
       }))
-      setFileName('')
       setFileUploadKey((prev) => prev + 1)
       // Reset Turnstile so a fresh token is required for any subsequent submission
       resetTurnstile()
@@ -253,7 +237,15 @@ export default function QuoteForm({ productId = null, visible = true }) {
             <InputField label={t('requestQuote.customProductName')} name="custom_product_name" placeholder={t('requestQuote.customProductPlaceholder')} value={formData.custom_product_name} onChange={handleInputChange} error={errors.custom_product_name} variant="bordered" />
           )}
           <TextAreaField label={t('requestQuote.projectScope')} name="details" placeholder={t('requestQuote.projectScopePlaceholder')} value={formData.details} onChange={handleInputChange} rows={3} required error={errors.details} />
-          <FileUploadField key={fileUploadKey} label={t('requestQuote.fileUpload')} name="file_url" onChange={handleFileChange} />
+          <FileUploadField
+            key={fileUploadKey}
+            id="quote-file-upload"
+            label={t('requestQuote.fileUpload')}
+            name="file_url"
+            files={formData.file_url ? [formData.file_url] : []}
+            onFilesChange={handleFilesChange}
+            disabled={isSubmitting}
+          />
 
           {/* Cloudflare Turnstile — must be completed before submitting */}
           <div className="space-y-1.5 pt-1">

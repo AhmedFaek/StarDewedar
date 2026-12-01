@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import InputField from '../forms/InputField'
 import SelectField from '../forms/SelectField'
 import TextAreaField from '../forms/TextAreaField'
+import FileUploadField from '../forms/FileUploadField'
 import SubmitButton from '../forms/SubmitButton'
 import EmailSuggestion from '../forms/EmailSuggestion'
 import TurnstileRecovery from '../forms/TurnstileRecovery'
@@ -45,11 +46,7 @@ export default function BOQFormSection({ visible = true }) {
   })
 
   const [boqFile, setBoqFile] = useState(null)
-  const [boqFileError, setBoqFileError] = useState('')
-  const [boqFileName, setBoqFileName] = useState('')
-
   const [supportingFiles, setSupportingFiles] = useState([])
-  const [supportingFileErrors, setSupportingFileErrors] = useState([])
 
   const [errors, setErrors] = useState({})
 
@@ -129,59 +126,16 @@ export default function BOQFormSection({ visible = true }) {
     }))
   }
 
-  const handleBOQFileChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    const { valid, error } = validateBOQFile(file, t)
-    if (!valid) {
-      setBoqFileError(error)
-      e.target.value = ''
-      return
+  const handleBOQFilesChange = (nextFiles) => {
+    const nextFile = nextFiles[0] || null
+    setBoqFile(nextFile)
+    if (nextFile && errors.boq_file) {
+      setErrors((prev) => ({ ...prev, boq_file: '' }))
     }
-
-    setBoqFileError('')
-    setBoqFile(file)
-    setBoqFileName(file.name)
-    if (errors.boq_file) setErrors((prev) => ({ ...prev, boq_file: '' }))
   }
 
-  const handleSupportingFilesChange = (e) => {
-    const files = Array.from(e.target.files || [])
-    const fileErrors = []
-    const newValidFiles = []
-
-    files.forEach((file) => {
-      const { valid, error } = validateBOQFile(file, t)
-      if (!valid) {
-        fileErrors.push(`${file.name}: ${error}`)
-      } else {
-        newValidFiles.push(file)
-      }
-    })
-
-    const uniqueFiles = newValidFiles.filter((file, index) => {
-      const alreadySelected = supportingFiles.some((selected) =>
-        selected.name === file.name &&
-        selected.size === file.size &&
-        selected.lastModified === file.lastModified
-      )
-      const duplicateInSelection = newValidFiles.findIndex((candidate) =>
-        candidate.name === file.name &&
-        candidate.size === file.size &&
-        candidate.lastModified === file.lastModified
-      ) !== index
-      return !alreadySelected && !duplicateInSelection
-    })
-    const availableSlots = Math.max(0, 5 - supportingFiles.length)
-    const acceptedFiles = uniqueFiles.slice(0, availableSlots)
-    if (uniqueFiles.length > availableSlots) {
-      fileErrors.push(t('fileValidation.maxSupportingFiles', { max: 5 }))
-    }
-
-    setSupportingFiles((previous) => [...previous, ...acceptedFiles])
-    setSupportingFileErrors(fileErrors)
-    e.target.value = ''
+  const handleSupportingFilesChange = (nextFiles) => {
+    setSupportingFiles(nextFiles)
   }
 
   const resetTurnstile = () => {
@@ -232,10 +186,7 @@ export default function BOQFormSection({ visible = true }) {
         additional_requirements: '',
       }))
       setBoqFile(null)
-      setBoqFileName('')
-      setBoqFileError('')
       setSupportingFiles([])
-      setSupportingFileErrors([])
       setErrors({})
       setBoqUploadKey((k) => k + 1)
       setSupportingUploadKey((k) => k + 1)
@@ -404,112 +355,41 @@ export default function BOQFormSection({ visible = true }) {
               {/* Dual-column File Upload Zone */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 {/* BOQ File — Required */}
-                <div className="flex flex-col">
-                  <label className="font-headline font-bold uppercase text-[11px] sm:text-xs rtl:text-[11px] rtl:font-semibold tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
-                    <span>
-                      {t('requestBOQ.boqFile')} <span className="text-red-500">*</span>
-                    </span>
-                  </label>
-                  <div className="relative group flex-1">
-                    <input
-                      key={boqUploadKey}
-                      type="file"
-                      name="boq_file"
-                      accept={BOQ_ACCEPT}
-                      onChange={handleBOQFileChange}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                      aria-label={t('requestBOQ.boqFile')}
-                      aria-required="true"
-                    />
-                    <div className={`h-full min-h-[120px] rounded-xl border-2 border-dashed p-4 flex flex-col items-center justify-center text-center transition-all ${
-                      (boqFileError || errors.boq_file)
-                        ? 'border-red-300 bg-red-50/30 group-hover:border-red-400'
-                        : 'border-slate-200 bg-slate-50/60 group-hover:border-primary group-hover:bg-primary/5'
-                    }`}>
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
-                        <Icon icon="upload_file" className="text-lg" />
-                      </div>
-                      <p className="text-xs rtl:text-[11px] sm:rtl:text-[11.5px] font-headline font-bold rtl:font-medium uppercase tracking-wider text-deep-blue leading-relaxed">
-                        {t('requestBOQ.boqFileDesc')}
-                      </p>
-                      <p className="text-[10px] rtl:text-[9.5px] text-slate-400 mt-0.5 font-body leading-normal">
-                        {t('fileValidation.boqAllowedTypes')}
-                      </p>
-                    </div>
-                  </div>
-                  {boqFileName && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium self-start">
-                      <span className="material-symbols-outlined text-sm">check_circle</span>
-                      <span className="truncate max-w-xs">{boqFileName}</span>
-                    </div>
-                  )}
-                  {(boqFileError || errors.boq_file) && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-medium self-start">
-                      <span className="material-symbols-outlined text-sm">error</span>
-                      <span>{boqFileError || errors.boq_file}</span>
-                    </div>
-                  )}
-                </div>
+                <FileUploadField
+                  key={boqUploadKey}
+                  id="boq-primary-file"
+                  label={t('requestBOQ.boqFile')}
+                  name="boq_file"
+                  accept={BOQ_ACCEPT}
+                  required
+                  maxFiles={1}
+                  validateFile={validateBOQFile}
+                  files={boqFile ? [boqFile] : []}
+                  onFilesChange={handleBOQFilesChange}
+                  description={t('requestBOQ.boqFileDesc')}
+                  helperText={t('fileValidation.boqAllowedTypes')}
+                  error={errors.boq_file}
+                  disabled={isSubmitting}
+                />
 
                 {/* Supporting Documents — Optional */}
-                <div className="flex flex-col">
-                  <label className="font-headline font-bold uppercase text-[11px] sm:text-xs rtl:text-[11px] rtl:font-semibold tracking-wider text-slate-700 mb-1.5">
-                    {t('requestBOQ.supportingDocs')}
-                  </label>
-                  <div className="relative group flex-1">
-                    <input
-                      key={supportingUploadKey}
-                      type="file"
-                      name="supporting_docs"
-                      accept={BOQ_ACCEPT}
-                      multiple
-                      onChange={handleSupportingFilesChange}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                      aria-label={t('requestBOQ.supportingDocs')}
-                    />
-                    <div className="h-full min-h-[120px] rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-4 flex flex-col items-center justify-center text-center transition-all group-hover:border-primary group-hover:bg-primary/5">
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
-                        <Icon icon="folder_open" className="text-lg" />
-                      </div>
-                      <p className="text-xs rtl:text-[11px] sm:rtl:text-[11.5px] font-headline font-bold rtl:font-medium uppercase tracking-wider text-deep-blue leading-relaxed">
-                        {t('requestBOQ.supportingDocsDesc')}
-                      </p>
-                      <p className="text-[10px] rtl:text-[9.5px] text-slate-400 mt-0.5 font-body leading-normal">
-                        {t('fileValidation.boqAllowedTypes')}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="text-[10px] text-slate-400 mt-1 font-body">
-                    {t('fileValidation.maxSupportingFiles', { max: 5 })}
-                  </p>
-                  {supportingFiles.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {supportingFiles.map((f, i) => (
-                        <div key={i} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">
-                          <span className="material-symbols-outlined text-xs">check_circle</span>
-                          <span className="truncate max-w-[140px]">{f.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSupportingFiles((previous) => previous.filter((_, index) => index !== i))
-                              setSupportingFileErrors([])
-                            }}
-                            aria-label={t('fileValidation.removeFile', { name: f.name })}
-                            className="ms-1 text-emerald-700 hover:text-red-600"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {supportingFileErrors.map((err, i) => (
-                    <div key={i} className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-medium self-start">
-                      <span className="material-symbols-outlined text-xs">error</span>
-                      <span>{err}</span>
-                    </div>
-                  ))}
-                </div>
+                <FileUploadField
+                  key={supportingUploadKey}
+                  id="boq-supporting-docs"
+                  label={t('requestBOQ.supportingDocs')}
+                  name="supporting_docs"
+                  accept={BOQ_ACCEPT}
+                  multiple
+                  maxFiles={5}
+                  validateFile={validateBOQFile}
+                  files={supportingFiles}
+                  onFilesChange={handleSupportingFilesChange}
+                  icon="folder_open"
+                  description={t('requestBOQ.supportingDocsDesc')}
+                  helperText={t('fileValidation.boqAllowedTypes')}
+                  footerHint={t('fileValidation.maxSupportingFiles', { max: 5 })}
+                  disabled={isSubmitting}
+                />
               </div>
 
               {/* Additional Requirements */}

@@ -365,7 +365,7 @@
     "customProductPlaceholder": "صف منتجك المخصص...",
     "projectScope": "نطاق المشروع والتفاصيل",
     "projectScopePlaceholder": "صف متطلبات الحمل وظروف الموقع ومواصفات الجهد...",
-    "fileUpload": "المخططات الفنية (PDF/DWG)",
+    "fileUpload": "المخططات الفنية (PDF/JPG/PNG)",
     "fileSelected": "✓ تم اختيار الملف:",
     "submitting": "جاري الإرسال...",
     "submitRequest": "إرسال الطلب",
@@ -606,7 +606,12 @@
     "maxSupportingFiles": "بحد أقصى {{max}} ملفات داعمة (20 ميجابايت لكل ملف).",
     "removeFile": "إزالة {{name}}",
     "dropOrBrowse": "اسحب الملفات هنا أو انقر للتصفح",
-    "selectedFile": "الملف المختار:"
+    "selectedFile": "الملف المختار:",
+    "selectedCount": "الملفات المختارة ({{count}} / {{max}})",
+    "replaceFile": "استبدال",
+    "clearAll": "مسح الكل",
+    "previewUnavailable": "المعاينة غير متوفرة",
+    "imageAlt": "معاينة المرفق المختار"
   },
   "auth": {
     "errorGeneric": "حدث خطأ. يرجى المحاولة مرة أخرى.",

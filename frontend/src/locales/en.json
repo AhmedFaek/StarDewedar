@@ -362,7 +362,7 @@
     "customProductPlaceholder": "Describe your custom product...",
     "projectScope": "Project Scope & Details",
     "projectScopePlaceholder": "Describe the load requirements, site conditions, and voltage specifications...",
-    "fileUpload": "Technical Blueprints (PDF/DWG)",
+    "fileUpload": "Technical Blueprints (PDF/JPG/PNG)",
     "fileSelected": "✓ File selected:",
     "submitting": "Submitting...",
     "submitRequest": "Submit Request",
@@ -616,7 +616,12 @@
     "maxSupportingFiles": "Up to {{max}} supporting files (20MB each).",
     "removeFile": "Remove {{name}}",
     "dropOrBrowse": "Drop files here or click to browse",
-    "selectedFile": "Selected file:"
+    "selectedFile": "Selected file:",
+    "selectedCount": "Selected files ({{count}} / {{max}})",
+    "replaceFile": "Replace",
+    "clearAll": "Clear all",
+    "previewUnavailable": "Preview unavailable",
+    "imageAlt": "Selected attachment preview"
   },
 
   "auth": {
