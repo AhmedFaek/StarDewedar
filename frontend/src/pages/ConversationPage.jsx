@@ -10,6 +10,13 @@ import { getUser, isLoggedIn } from '../utils/auth'
 import { getApiErrorMessage } from '../utils/apiErrorHandler'
 import { useNotification } from '../hooks/useNotification'
 import { resolveUiLanguage } from '../utils/language'
+import {
+  MAX_MESSAGE_LENGTH,
+  canCustomerEditMessage,
+  computeClockOffsetMs,
+  pollConversationWithEditDrain,
+  reconcilePolledMessages,
+} from '../utils/messageSync'
 
 /* ─── Helpers ─────────────────────────────────────────────────────────────── */
 
@@ -19,16 +26,6 @@ function formatTime(dateStr, lang) {
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
-}
-
-function escapeHtml(str) {
-  if (!str) return ''
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 }
 
 /* ─── Product Picker Modal ────────────────────────────────────────────────── */
@@ -216,35 +213,96 @@ function ProductCard({ product, t, lang, navigate }) {
 
 /* ─── Message Bubble ──────────────────────────────────────────────────────── */
 
-function MessageBubble({ message, currentUserId, t, lang, navigate }) {
+function MessageBubble({
+  message,
+  currentUserId,
+  conversationStatus,
+  clockOffsetMs,
+  nowMs,
+  isEditing,
+  editDraft,
+  editSaving,
+  editError,
+  onStartEdit,
+  onEditDraftChange,
+  onSaveEdit,
+  onCancelEdit,
+  t,
+  lang,
+  navigate,
+}) {
   const isCustomer = message.sender_type === 'CUSTOMER'
   const isSystem = message.sender_type === 'SYSTEM'
   const isOwn = isCustomer && message.sender_id === currentUserId
   const isProduct = message.message_type === 'PRODUCT'
+  const canEdit = canCustomerEditMessage(message, {
+    currentUserId,
+    conversationStatus,
+    clockOffsetMs,
+    localNowMs: nowMs,
+  })
+  const isClosed = conversationStatus === 'CLOSED'
 
   if (isSystem) {
     return (
       <div className="flex justify-center my-3">
         <span className="px-3 py-1 text-[10px] font-body text-slate-400 bg-slate-50 border border-slate-100 italic">
-          {escapeHtml(message.content)}
+          {message.content}
         </span>
       </div>
     )
   }
 
+  const handleEditKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      if (!editSaving) onCancelEdit()
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      onSaveEdit()
+    }
+  }
+
+  const trimmedDraft = editDraft.trim()
+  const isSaveDisabled =
+    editSaving ||
+    isClosed ||
+    !trimmedDraft ||
+    trimmedDraft.length > MAX_MESSAGE_LENGTH
+
   return (
-    <div className={`flex flex-col mb-5 ${isOwn ? 'items-end' : 'items-start'}`}>
-      {/* Sender label */}
-      <span className="text-[11px] font-headline font-bold uppercase tracking-widest text-slate-500 mb-1.5 px-1">
-        {isOwn ? t('messages.you') : t('messages.support')}
-      </span>
+    <div className={`group flex flex-col mb-5 ${isOwn ? 'items-end' : 'items-start'}`}>
+      {/* Sender label + Edit trigger */}
+      <div className="flex items-center gap-2 mb-1.5 px-1">
+        <span className="text-[11px] font-headline font-bold uppercase tracking-widest text-slate-500">
+          {isOwn ? t('messages.you') : t('messages.support')}
+        </span>
+        {!isEditing && canEdit && (
+          <button
+            type="button"
+            onClick={() => onStartEdit(message)}
+            aria-label={t('messages.edit')}
+            title={t('messages.edit')}
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-headline font-bold uppercase tracking-wider text-slate-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded transition-opacity opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+          >
+            <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+              edit
+            </span>
+            <span>{t('messages.edit')}</span>
+          </button>
+        )}
+      </div>
 
       {/* Bubble */}
       <div
-        className={`px-4 py-3.5 max-w-[85%] sm:max-w-[75%] lg:max-w-[65%] rounded-md shadow-sm ${
-          isOwn
-            ? 'bg-primary text-white'
-            : 'bg-white border border-slate-200 text-slate-900'
+        className={`px-4 py-3.5 rounded-md shadow-sm ${
+          isEditing
+            ? 'w-full max-w-[92%] sm:max-w-[80%] lg:max-w-[70%] bg-white border border-primary/40 text-slate-900'
+            : `max-w-[85%] sm:max-w-[75%] lg:max-w-[65%] ${
+                isOwn
+                  ? 'bg-primary text-white'
+                  : 'bg-white border border-slate-200 text-slate-900'
+              }`
         }`}
       >
         {isProduct ? (
@@ -254,17 +312,74 @@ function MessageBubble({ message, currentUserId, t, lang, navigate }) {
             </p>
             <ProductCard product={message.product} t={t} lang={lang} navigate={navigate} />
           </div>
+        ) : isEditing ? (
+          <div className="space-y-2.5">
+            <label className="block text-[11px] font-headline font-bold uppercase tracking-widest text-primary">
+              {t('messages.editingMessage')}
+            </label>
+            <textarea
+              value={editDraft}
+              onChange={(e) => onEditDraftChange(e.target.value)}
+              onKeyDown={handleEditKeyDown}
+              maxLength={MAX_MESSAGE_LENGTH}
+              rows={3}
+              disabled={editSaving}
+              autoFocus
+              aria-label={t('messages.editingMessage')}
+              className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-sm sm:text-base font-body text-slate-900 focus:bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors resize-y"
+            />
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
+              <span>{editDraft.length}/{MAX_MESSAGE_LENGTH}</span>
+            </div>
+            {(editError || isClosed) && (
+              <div role="alert" className="px-3 py-2 bg-red-50 border border-red-200 text-xs text-red-700 font-body">
+                {editError || t('messages.editErrors.conversationClosed')}
+              </div>
+            )}
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                disabled={editSaving}
+                className="px-3 py-1.5 border border-slate-300 text-slate-600 text-xs font-headline font-bold uppercase tracking-wider hover:bg-slate-50 transition-colors disabled:opacity-50"
+              >
+                {t('messages.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={onSaveEdit}
+                disabled={isSaveDisabled}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary text-white text-xs font-headline font-bold uppercase tracking-wider hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {editSaving && (
+                  <span className="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
+                {editSaving ? t('messages.saving') : t('messages.save')}
+              </button>
+            </div>
+          </div>
         ) : (
           <p className="text-base font-body leading-relaxed whitespace-pre-wrap break-words">
-            {escapeHtml(message.content)}
+            {message.content}
           </p>
         )}
       </div>
 
-      {/* Timestamp */}
-      <span className="text-[11px] text-slate-500 mt-1.5 px-1 font-mono">
-        {formatTime(message.created_at, lang)}
-      </span>
+      {/* Timestamp + Edited indicator */}
+      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1.5 px-1">
+        <span className="font-mono">{formatTime(message.created_at, lang)}</span>
+        {message.edited_at && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span
+              className="italic text-slate-400 font-body"
+              title={formatTime(message.edited_at, lang)}
+            >
+              {t('messages.edited')}
+            </span>
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -377,10 +492,29 @@ export default function ConversationPage() {
   const [showProductPicker, setShowProductPicker] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
   const [accessIssue, setAccessIssue] = useState(null)
+  const [clockOffsetMs, setClockOffsetMs] = useState(0)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+
+  // Isolated inline-edit state (never overwritten by background polls)
+  const [editingMessageId, setEditingMessageId] = useState(null)
+  const [editDraft, setEditDraft] = useState('')
+  const [editExpectedAt, setEditExpectedAt] = useState(null)
+  const [editSaving, setEditSaving] = useState(false)
+  const [editError, setEditError] = useState('')
 
   const messagesEndRef = useRef(null)
   const pollRef = useRef(null)
   const lastMessageIdRef = useRef(null)
+  const lastEditSyncAtRef = useRef(null)
+  const isMountedRef = useRef(true)
+  const isPollingRef = useRef(false)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   const handleAccessError = useCallback((err) => {
     if (err?.status === 403) {
@@ -410,8 +544,19 @@ export default function ConversationPage() {
   const loadMessages = useCallback(async () => {
     try {
       const res = await api.getConversationMessages(conversationId, { limit: 30 })
-      const { messages: msgs, conversation: backendConv, nextCursor: cursor, hasMore: more } = res.data
+      if (!isMountedRef.current) return
+      const {
+        messages: msgs,
+        conversation: backendConv,
+        nextCursor: cursor,
+        hasMore: more,
+        serverTime,
+      } = res.data
       notifyConversationSeen(conversationId, msgs)
+      if (serverTime) {
+        lastEditSyncAtRef.current = serverTime
+        setClockOffsetMs(computeClockOffsetMs(serverTime))
+      }
       if (backendConv) {
         setConversation(prev => prev ? { ...prev, ...backendConv } : backendConv)
       }
@@ -421,6 +566,7 @@ export default function ConversationPage() {
       setHasMore(more)
       if (msgs?.length) lastMessageIdRef.current = msgs[0]?.id // newest
     } catch (err) {
+      if (!isMountedRef.current) return
       if (!handleAccessError(err)) {
         showError(getApiErrorMessage(err, { t }))
       }
@@ -446,53 +592,156 @@ export default function ConversationPage() {
     }
   }, [loadingMessages])
 
-  // ── Polling for new messages & status updates ────────────────────────────
+  // ── Polling for new messages, edits & status updates ─────────────────────
+  const runPoll = useCallback(async () => {
+    if (!isCustomer || accessIssue || isPollingRef.current) return
+    isPollingRef.current = true
+    try {
+      const result = await pollConversationWithEditDrain({
+        fetchPage: api.getConversationMessages,
+        conversationId,
+        limit: 30,
+        editedSince: lastEditSyncAtRef.current,
+      })
+
+      if (!isMountedRef.current) return
+
+      const { messages: msgs, conversation: backendConv } = result.firstData
+      notifyConversationSeen(conversationId, msgs)
+
+      if (result.serverTime) {
+        setClockOffsetMs(computeClockOffsetMs(result.serverTime))
+      }
+      setNowMs(Date.now())
+
+      if (backendConv) {
+        setConversation(prev => {
+          if (!prev) return backendConv
+          if (prev.status !== backendConv.status || prev.last_message_at !== backendConv.last_message_at) {
+            return { ...prev, ...backendConv }
+          }
+          return prev
+        })
+      }
+
+      let shouldScroll = false
+      setMessages(prev => {
+        const reconciled = reconcilePolledMessages(prev, {
+          polledNewestFirst: msgs || [],
+          editedMessages: result.editedMessages,
+          lastMessageId: lastMessageIdRef.current,
+        })
+        lastMessageIdRef.current = reconciled.latestMessageId
+        shouldScroll = reconciled.hasNewMessage
+        return reconciled.messages
+      })
+
+      // Advance watermark ONLY after all edit batches succeeded and were reconciled
+      if (result.drainedAll && result.nextWatermark) {
+        lastEditSyncAtRef.current = result.nextWatermark
+      }
+
+      if (shouldScroll) {
+        setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+      }
+    } catch (err) {
+      if (isMountedRef.current) {
+        handleAccessError(err)
+      }
+    } finally {
+      isPollingRef.current = false
+    }
+  }, [isCustomer, accessIssue, conversationId, handleAccessError])
+
   useEffect(() => {
     if (!isCustomer || accessIssue) return
 
-    const poll = async () => {
-      try {
-        const res = await api.getConversationMessages(conversationId, { limit: 30 })
-        const { messages: msgs, conversation: backendConv } = res.data
-        notifyConversationSeen(conversationId, msgs)
-
-        if (backendConv) {
-          setConversation(prev => {
-            if (!prev) return backendConv
-            if (prev.status !== backendConv.status || prev.last_message_at !== backendConv.last_message_at) {
-              return { ...prev, ...backendConv }
-            }
-            return prev
-          })
-        }
-
-        const latestId = msgs?.[0]?.id
-        if (latestId && latestId !== lastMessageIdRef.current) {
-          lastMessageIdRef.current = latestId
-          setMessages(prev => {
-            const pageIds = new Set((msgs || []).map(m => m.id))
-            const olderThanPage = prev.filter(m => !pageIds.has(m.id))
-            return [...olderThanPage, ...[...(msgs || [])].reverse()]
-          })
-          setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
-        }
-      } catch (err) {
-        handleAccessError(err)
-      }
-    }
-
-    pollRef.current = setInterval(poll, POLL_INTERVAL)
+    pollRef.current = setInterval(runPoll, POLL_INTERVAL)
 
     const handleFocus = () => {
-      poll()
+      runPoll()
+    }
+    const handleOnline = () => {
+      runPoll()
     }
     window.addEventListener('focus', handleFocus)
+    window.addEventListener('online', handleOnline)
 
     return () => {
       clearInterval(pollRef.current)
       window.removeEventListener('focus', handleFocus)
+      window.removeEventListener('online', handleOnline)
     }
-  }, [isCustomer, accessIssue, conversationId, handleAccessError])
+  }, [isCustomer, accessIssue, runPoll])
+
+  // ── Inline message editing handlers ──────────────────────────────────────
+  const handleStartEdit = (msg) => {
+    setEditingMessageId(msg.id)
+    setEditDraft(msg.content || '')
+    setEditExpectedAt(msg.edited_at ?? null)
+    setEditError('')
+  }
+
+  const handleCancelEdit = () => {
+    if (editSaving) return
+    setEditingMessageId(null)
+    setEditDraft('')
+    setEditExpectedAt(null)
+    setEditError('')
+  }
+
+  const handleSaveEdit = async () => {
+    if (editSaving || !editingMessageId) return
+
+    if (conversation?.status === 'CLOSED') {
+      setEditError(t('messages.editErrors.conversationClosed'))
+      return
+    }
+
+    const trimmed = editDraft.trim()
+    if (!trimmed) {
+      setEditError(t('messages.editErrors.empty'))
+      return
+    }
+    if (trimmed.length > MAX_MESSAGE_LENGTH) {
+      setEditError(t('messages.editErrors.tooLong'))
+      return
+    }
+
+    setEditSaving(true)
+    setEditError('')
+    try {
+      const res = await api.editConversationMessage(
+        conversationId,
+        editingMessageId,
+        trimmed,
+        editExpectedAt
+      )
+      if (!isMountedRef.current) return
+      const updated = res.data
+      setMessages(prev => prev.map(m => (m.id === updated.id ? { ...m, ...updated } : m)))
+      setEditingMessageId(null)
+      setEditDraft('')
+      setEditExpectedAt(null)
+      showSuccess(t('messages.messageUpdated'))
+    } catch (err) {
+      if (!isMountedRef.current) return
+      if (handleAccessError(err)) return
+      const errorMsg = getApiErrorMessage(err, {
+        t,
+        fallbackMessage: t('messages.editErrors.generic'),
+      })
+      setEditError(errorMsg)
+      if (err?.code === 'CONVERSATION_CLOSED') {
+        setConversation(prev => (prev ? { ...prev, status: 'CLOSED' } : prev))
+      } else if (err?.code === 'MESSAGE_EDIT_CONFLICT') {
+        // Refresh message list in background without overwriting the active edit draft
+        runPoll()
+      }
+    } finally {
+      if (isMountedRef.current) setEditSaving(false)
+    }
+  }
 
   // ── Load older messages (cursor-based) ──────────────────────────────────
   const handleLoadOlder = async () => {
@@ -737,6 +986,17 @@ export default function ConversationPage() {
                   key={msg.id}
                   message={msg}
                   currentUserId={currentUser?.id}
+                  conversationStatus={conversation.status}
+                  clockOffsetMs={clockOffsetMs}
+                  nowMs={nowMs}
+                  isEditing={editingMessageId === msg.id}
+                  editDraft={editingMessageId === msg.id ? editDraft : ''}
+                  editSaving={editingMessageId === msg.id ? editSaving : false}
+                  editError={editingMessageId === msg.id ? editError : ''}
+                  onStartEdit={handleStartEdit}
+                  onEditDraftChange={setEditDraft}
+                  onSaveEdit={handleSaveEdit}
+                  onCancelEdit={handleCancelEdit}
                   t={t}
                   lang={lang}
                   navigate={navigate}

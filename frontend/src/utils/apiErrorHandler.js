@@ -169,6 +169,31 @@ export const getApiErrorMessage = (error, { t, fallbackMessage = DEFAULT_MESSAGE
     return messageFor('requestForm.tooFast', { defaultValue: normalized.message })
   }
 
+  // Chat message editing domain errors
+  if (code === 'MESSAGE_EDIT_WINDOW_EXPIRED') {
+    return messageFor('messages.editErrors.windowExpired', { defaultValue: normalized.message })
+  }
+
+  if (code === 'CONVERSATION_CLOSED') {
+    return messageFor('messages.editErrors.conversationClosed', { defaultValue: normalized.message })
+  }
+
+  if (code === 'MESSAGE_EDIT_CONFLICT') {
+    return messageFor('messages.editErrors.conflict', { defaultValue: normalized.message })
+  }
+
+  if (code === 'MESSAGE_EDIT_FORBIDDEN') {
+    return messageFor('messages.editErrors.forbidden', { defaultValue: normalized.message })
+  }
+
+  if (code === 'MESSAGE_NOT_EDITABLE') {
+    return messageFor('messages.editErrors.notEditable', { defaultValue: normalized.message })
+  }
+
+  if (normalized.status === 429 && message.includes('edit')) {
+    return messageFor('messages.editErrors.rateLimited', { defaultValue: normalized.message })
+  }
+
   if (normalized.requiresEmailVerification || message.includes('verify your email address before logging in') || message.includes('verify your email')) {
     return messageFor('auth.verification.unverifiedLoginError')
   }

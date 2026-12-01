@@ -337,7 +337,10 @@ export const api = {
   getConversationById: (id) => authFetch(`${API_URL}/conversations/${id}`),
 
   getConversationMessages: (id, params = {}) => {
-    const qs = new URLSearchParams(params).toString()
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== '')
+    )
+    const qs = new URLSearchParams(cleanParams).toString()
     return authFetch(`${API_URL}/conversations/${id}/messages${qs ? `?${qs}` : ''}`)
   },
 
@@ -345,6 +348,15 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data),
   }),
+
+  editConversationMessage: (conversationId, messageId, content, expectedEditedAt) =>
+    authFetch(`${API_URL}/conversations/${conversationId}/messages/${messageId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        content,
+        expected_edited_at: expectedEditedAt ?? null,
+      }),
+    }),
 
   closeConversation: (id) => authFetch(`${API_URL}/conversations/${id}/close`, { method: 'PATCH' }),
 
