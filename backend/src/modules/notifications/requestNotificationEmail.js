@@ -1,12 +1,17 @@
 import {
     buildNotificationEmail,
     createSdcMonogramAttachment,
-    formatDateTime,
+    formatDateOnly,
     SDC_MONOGRAM_CID,
 } from '../../utils/email.template.js'
 import { sendEmail } from '../../utils/mailer.js'
 import env from '../../config/env.js'
 import { sanitizeEmailText } from '../../utils/htmlEscaper.js'
+
+const TIME_SLOT_LABELS = {
+    morning: 'Morning (09:00 – 12:00)',
+    afternoon: 'Afternoon (12:00 – 17:00)',
+}
 
 export const sendVisitRequestEmail = async (visitRequest, attachmentLinks = []) => {
     const name = visitRequest.name || 'Valued Customer'
@@ -18,13 +23,17 @@ export const sendVisitRequestEmail = async (visitRequest, attachmentLinks = []) 
     const address = visitRequest.address
     const details = visitRequest.details
     const status = visitRequest.status || 'pending'
-    const preferredDateFormatted = formatDateTime(visitRequest.preferred_date)
+    const preferredDateFormatted = formatDateOnly(visitRequest.preferred_date)
+    const preferredTimeSlotLabel = visitRequest.preferred_time_slot
+        ? (TIME_SLOT_LABELS[visitRequest.preferred_time_slot] || visitRequest.preferred_time_slot)
+        : null
     const requestInfo = [
         factoryName ? { label: 'Factory Name', value: factoryName } : null,
         factoryActivity ? { label: 'Activity', value: factoryActivity } : null,
         address ? { label: 'Address', value: address } : null,
         whatsapp ? { label: 'WhatsApp', value: whatsapp } : null,
         preferredDateFormatted ? { label: 'Preferred Date', value: preferredDateFormatted } : null,
+        preferredTimeSlotLabel ? { label: 'Preferred Time Slot', value: preferredTimeSlotLabel } : null,
     ].filter(Boolean)
     const adminUrl = env.adminUrl ? `${env.adminUrl}/requests?tab=visit` : null
     const html = buildNotificationEmail({

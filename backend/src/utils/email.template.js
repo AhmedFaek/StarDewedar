@@ -44,6 +44,23 @@ export const formatDateTime = (dateInput) => {
 }
 
 /**
+ * Format a date-only value in Africa/Cairo timezone without a fabricated clock time.
+ * Example: "15 October 2026"
+ */
+export const formatDateOnly = (dateInput, timeZone = 'Africa/Cairo') => {
+  if (!dateInput) return ''
+  const date = new Date(dateInput)
+  if (isNaN(date.getTime())) return escapeHtml(String(dateInput))
+
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone,
+  }).format(date)
+}
+
+/**
  * Build a structured field row (label + value) for email tables.
  * Returns empty string if value is null, undefined, or empty string.
  */

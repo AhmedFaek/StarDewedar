@@ -220,9 +220,10 @@ model VisitRequest {
   phone_number     String
   whatsapp_number  String?
   email            String
-  address          String
-  preferred_date   DateTime
-  details          String
+  address             String
+  preferred_date      DateTime
+  preferred_time_slot String?
+  details             String
   file_url         String?
   status           String
   archived_at      DateTime?

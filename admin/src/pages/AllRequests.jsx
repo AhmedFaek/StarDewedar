@@ -1017,6 +1017,16 @@ export default function AllRequests() {
                         </span>{' '}
                         {selectedRequest.raw.preferred_date ? formatDate(selectedRequest.raw.preferred_date, isAr ? 'ar' : 'en-US') : '—'}
                       </div>
+                      {selectedRequest.raw.preferred_time_slot && (
+                        <div>
+                          <span className="font-semibold text-on-surface">
+                            {isAr ? 'الفترة الزمنية المفضلة' : 'Preferred Time Slot'}:
+                          </span>{' '}
+                          {selectedRequest.raw.preferred_time_slot === 'afternoon'
+                            ? (isAr ? 'ظهراً (12:00 – 17:00)' : 'Afternoon (12:00 – 17:00)')
+                            : (isAr ? 'صباحاً (09:00 – 12:00)' : 'Morning (09:00 – 12:00)')}
+                        </div>
+                      )}
                     </div>
                   </div>
 
