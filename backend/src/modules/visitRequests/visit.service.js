@@ -4,6 +4,14 @@ import { persistWithCloudinaryCleanup } from '../../utils/cloudinaryCleanup.js';
 import { uploadRequestAttachment } from '../../utils/requestAttachmentUpload.js';
 import { deleteRequestWithCleanup } from '../attachments/requestDeletion.service.js'
 
+const parsePreferredDate = (value) => {
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+        // Store date-only values at 12:00 UTC so the calendar date never shifts across Africa/Cairo (UTC+2/+3)
+        return new Date(`${value.trim()}T12:00:00.000Z`);
+    }
+    return new Date(value);
+};
+
 export const createVisitRequest = async (data, file) => {
     const visitData = {
         factory_name: data.factory_name,
@@ -14,7 +22,8 @@ export const createVisitRequest = async (data, file) => {
         email: data.email,
         address: data.address,
         status: 'pending',
-        preferred_date: new Date(data.preferred_date),
+        preferred_date: parsePreferredDate(data.preferred_date),
+        preferred_time_slot: data.preferred_time_slot || null,
         details: data.details,
         ...(data.user_id ? { user_id: data.user_id } : {}),
     };
@@ -66,7 +75,8 @@ export const updateVisitRequest = (id, data) => {
     if (data.whatsapp_number !== undefined) payload.whatsapp_number = data.whatsapp_number
     if (data.email !== undefined) payload.email = data.email
     if (data.address !== undefined) payload.address = data.address
-    if (data.preferred_date !== undefined) payload.preferred_date = new Date(data.preferred_date)
+    if (data.preferred_date !== undefined) payload.preferred_date = parsePreferredDate(data.preferred_date)
+    if (data.preferred_time_slot !== undefined) payload.preferred_time_slot = data.preferred_time_slot || null
     if (data.details !== undefined) payload.details = data.details
 
     return repo.update(id, payload)

@@ -63,6 +63,10 @@ public/uploads/
 # Testing & Coverage
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
+playwright-screenshots/
+.playwright/
 
 # Misc
 .DS_Store

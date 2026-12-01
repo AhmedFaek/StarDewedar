@@ -192,9 +192,9 @@ test('BOQ, Quote, and Visit forms preserve exact FormData field names, reset sta
   assert.match(visitSrc, /setFile\(null\)/)
 
   // Stay mounted in Request.jsx for tab-switch state preservation
-  assert.match(requestSrc, /<QuoteForm productId=\{productId\} visible=\{activeType === 'quote'\} \/>/)
-  assert.match(requestSrc, /<BOQFormSection visible=\{activeType === 'boq'\} \/>/)
-  assert.match(requestSrc, /<VisitFormSection visible=\{activeType === 'visit'\} \/>/)
+  assert.match(requestSrc, /<QuoteForm[\s\S]*?visible=\{activeType === 'quote'\}/)
+  assert.match(requestSrc, /<BOQFormSection[\s\S]*?visible=\{activeType === 'boq'\}/)
+  assert.match(requestSrc, /<VisitFormSection[\s\S]*?visible=\{activeType === 'visit'\}/)
 })
 
 test('EN and AR locales contain all attachment preview keys and accurate Quote PDF/JPG/PNG label', () => {

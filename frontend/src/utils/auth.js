@@ -7,6 +7,8 @@
  *  - user         → localStorage   (non-sensitive user info for UI display)
  */
 
+import { clearAllRequestDrafts } from './requestDrafts.js'
+
 const KEYS = {
   ACCESS: 'sd_access_token',
   REFRESH: 'sd_refresh_token',
@@ -38,6 +40,7 @@ export const clearAuth = () => {
   sessionStorage.removeItem(KEYS.ACCESS)
   localStorage.removeItem(KEYS.REFRESH)
   localStorage.removeItem(KEYS.USER)
+  clearAllRequestDrafts()
 }
 
 export const isLoggedIn = () => Boolean(getRefreshToken() && getUser())

@@ -123,8 +123,14 @@ function VisitCard({ visit, lang, t }) {
   )
   const preferred = new Date(visit.preferred_date).toLocaleDateString(
     lang === 'ar' ? 'ar-EG' : 'en-GB',
-    { year: 'numeric', month: 'short', day: 'numeric' }
+    { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Africa/Cairo' }
   )
+  const timeSlotLabel =
+    visit.preferred_time_slot === 'afternoon'
+      ? t('requestVisit.timeSlots.afternoon', 'Afternoon (12:00 – 17:00)')
+      : visit.preferred_time_slot === 'morning'
+        ? t('requestVisit.timeSlots.morning', 'Morning (09:00 – 12:00)')
+        : null
 
   return (
     <div className="border border-slate-100 bg-white hover:border-slate-900 hover:shadow-xs transition-all duration-200 p-3">
@@ -142,6 +148,7 @@ function VisitCard({ visit, lang, t }) {
         <span className="flex items-center gap-1 text-[11px] text-primary font-bold">
           <span className="material-symbols-outlined text-[13px] leading-none">event</span>
           {t('myRequests.preferredDate')}: {preferred}
+          {timeSlotLabel ? ` · ${timeSlotLabel}` : ''}
         </span>
       </div>
       <p className="text-[11px] text-slate-500 font-medium">
