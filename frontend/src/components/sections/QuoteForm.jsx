@@ -19,6 +19,7 @@ import { useRequestDraft } from '../../hooks/useRequestDraft.js'
 import { useNotification } from '../../hooks/useNotification.js'
 import { getAllowedEgyptianPhoneInput, isValidEgyptianPhoneNumber } from '../../utils/egyptianPhone.js'
 import { resolveUiLanguage } from '../../utils/language'
+import { buildQuoteDetailsPayload, getMaxQuoteDetailsLength } from '../../utils/quoteDetails.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -247,6 +248,8 @@ export default function QuoteForm({
     setFormData((prev) => ({ ...prev, file_url: nextFile }))
   }
 
+  const maxDetailsLength = getMaxQuoteDetailsLength(formData.product_id, formData.custom_product_name)
+
   const appendScopeHint = (hintText) => {
     editedFieldsRef.current.add('details')
     setFormData((prev) => {
@@ -256,7 +259,8 @@ export default function QuoteForm({
       }
       const addition = `${hintText}: `
       const next = current.trim() ? `${current}\n${addition}` : addition
-      return { ...prev, details: next.slice(0, 10000) }
+      const limit = getMaxQuoteDetailsLength(prev.product_id, prev.custom_product_name)
+      return { ...prev, details: next.slice(0, limit) }
     })
   }
 
@@ -284,7 +288,10 @@ export default function QuoteForm({
       formDataToSend.append('last_name', formData.last_name)
       formDataToSend.append('phone', formData.phone)
       formDataToSend.append('email', formData.email)
-      formDataToSend.append('details', formData.details)
+      formDataToSend.append(
+        'details',
+        buildQuoteDetailsPayload(formData.product_id, formData.custom_product_name, formData.details)
+      )
       if (formData.product_id && formData.product_id !== 'custom') {
         formDataToSend.append('product_id', formData.product_id)
       } else {
@@ -589,6 +596,7 @@ export default function QuoteForm({
                       placeholder={t('requestQuote.customProductPlaceholder')}
                       value={formData.custom_product_name}
                       onChange={handleInputChange}
+                      maxLength={100}
                       error={errors.custom_product_name}
                       variant="bordered"
                     />
@@ -604,7 +612,7 @@ export default function QuoteForm({
                       onChange={handleInputChange}
                       onBlur={handleFieldBlur('details')}
                       rows={4}
-                      maxLength={10000}
+                      maxLength={maxDetailsLength}
                       showCharCount
                       autoGrow
                       required
