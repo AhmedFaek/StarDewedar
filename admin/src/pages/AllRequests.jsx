@@ -491,10 +491,10 @@ export default function AllRequests() {
       {/* Header */}
       <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="text-tertiary font-bold tracking-widest text-xs uppercase mb-2 block">
+          <span className="text-tertiary admin-meta-text uppercase mb-2 block">
             {t('allRequests.subtitle')}
           </span>
-          <h2 className="text-3xl font-black font-headline tracking-tighter text-on-surface leading-none sm:text-4xl lg:text-5xl">
+          <h2 className="admin-page-title text-on-surface">
             {t('allRequests.title')}<span className="text-on-surface">.</span>
           </h2>
         </div>
@@ -510,7 +510,7 @@ export default function AllRequests() {
                 setCurrentPage(1)
               }}
               placeholder={isAr ? 'بحث في الطلبات...' : 'Search requests...'}
-              className="w-full bg-surface-container-lowest border border-surface-variant px-4 py-2.5 pl-10 rtl:pl-4 rtl:pr-10 text-sm font-medium text-on-surface focus:outline-none focus:border-tertiary"
+              className="w-full bg-surface-container-lowest border border-surface-variant px-4 py-2.5 pl-10 rtl:pl-4 rtl:pr-10 admin-input-text text-on-surface focus:outline-none focus:border-tertiary"
             />
             <span className="material-symbols-outlined absolute left-3 rtl:left-auto rtl:right-3 top-2.5 text-slate-400 text-lg">
               search
@@ -529,16 +529,16 @@ export default function AllRequests() {
       </div>
 
       {statusCatalogError && (
-        <p role="alert" className="mb-4 border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800">
+        <p role="alert" className="mb-4 border border-red-200 bg-red-50 p-3 admin-body-text font-medium text-red-800">
           {t('allRequests.statusCatalogError', {
             defaultValue: isAr ? 'تعذر تحميل حالات الطلبات؛ تم تعطيل تغيير الحالة.' : 'Unable to load request statuses; status changes are disabled.',
           })}
         </p>
       )}
       {requestLoadError && (
-        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800">
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 p-3 admin-body-text font-medium text-red-800">
           <span>{requestLoadError}</span>
-          <button type="button" onClick={fetchAll} className="font-bold underline">
+          <button type="button" onClick={fetchAll} className="font-semibold underline">
             {t('common.retry', { defaultValue: isAr ? 'إعادة المحاولة' : 'Retry' })}
           </button>
         </div>
@@ -556,14 +556,14 @@ export default function AllRequests() {
             key={tab.id}
             type="button"
             onClick={() => handleTabChange(tab.id)}
-            className={`flex items-center gap-2 px-6 py-3.5 font-headline font-bold text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px whitespace-nowrap ${
+            className={`flex items-center gap-2 px-6 py-3.5 admin-nav-label uppercase transition-colors border-b-2 -mb-px whitespace-nowrap ${
               activeTab === tab.id
                 ? 'border-tertiary text-tertiary bg-surface-container-low'
                 : 'border-transparent text-secondary hover:text-primary hover:bg-surface-container-lowest'
             }`}
           >
             <span>{tab.label}</span>
-            <span className={`text-[10px] px-1.5 py-0.5 font-mono ${
+            <span className={`admin-badge-text px-1.5 py-0.5 font-mono ${
               activeTab === tab.id ? 'bg-tertiary text-white' : 'bg-surface-variant text-secondary'
             }`}>
               {tab.count}
@@ -579,7 +579,7 @@ export default function AllRequests() {
           type="button"
           onClick={() => handleArchivedFilterChange(false)}
           aria-pressed={!archivedOnly}
-          className={`border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+          className={`border px-3 py-2 admin-card-label uppercase transition-colors ${
             !archivedOnly
               ? 'border-tertiary bg-tertiary text-white'
               : 'border-surface-variant bg-white text-secondary hover:border-tertiary'
@@ -591,7 +591,7 @@ export default function AllRequests() {
           type="button"
           onClick={() => handleArchivedFilterChange(true)}
           aria-pressed={archivedOnly}
-          className={`border px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+          className={`border px-3 py-2 admin-card-label uppercase transition-colors ${
             archivedOnly
               ? 'border-tertiary bg-tertiary text-white'
               : 'border-surface-variant bg-white text-secondary hover:border-tertiary'
@@ -607,25 +607,25 @@ export default function AllRequests() {
           <table className="requests-table w-full text-left rtl:text-right border-collapse">
             <thead>
               <tr className="bg-surface-container-low border-b border-surface-variant">
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary">
+                <th className="px-6 py-5 admin-table-th text-secondary">
                   {t('allRequests.table.type')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary">
+                <th className="px-6 py-5 admin-table-th text-secondary">
                   {t('allRequests.table.customer')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary">
+                <th className="px-6 py-5 admin-table-th text-secondary">
                   {t('allRequests.table.contact')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary">
+                <th className="px-6 py-5 admin-table-th text-secondary">
                   {t('allRequests.table.subject')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary">
+                <th className="px-6 py-5 admin-table-th text-secondary">
                   {t('allRequests.table.date')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary text-center">
+                <th className="px-6 py-5 admin-table-th text-secondary text-center">
                   {t('allRequests.table.status')}
                 </th>
-                <th className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-secondary text-right rtl:text-left">
+                <th className="px-6 py-5 admin-table-th text-secondary text-right rtl:text-left">
                   {t('allRequests.table.action')}
                 </th>
               </tr>
@@ -633,13 +633,13 @@ export default function AllRequests() {
             <tbody className="divide-y divide-surface-variant">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="p-12 text-center text-secondary font-bold">
+                  <td colSpan="7" className="p-12 text-center text-secondary font-semibold">
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : displayedData.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="p-12 text-center text-secondary font-bold">
+                  <td colSpan="7" className="p-12 text-center text-secondary font-semibold">
                     {t('allRequests.no_requests')}
                   </td>
                 </tr>
@@ -648,11 +648,11 @@ export default function AllRequests() {
                   <tr key={`${req.type}-${req.id}`} className="hover:bg-surface-container-low transition-colors group">
                     {/* Type Badge */}
                     <td data-label={t('allRequests.table.type')} className="px-6 py-5 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${getTypeBadge(req.type)}`}>
+                      <span className={`inline-flex items-center px-2.5 py-1 admin-badge-text uppercase ${getTypeBadge(req.type)}`}>
                         {t(`allRequests.type.${req.type}`)}
                       </span>
                       {req.raw.archived_at && (
-                        <span className="mt-1 block text-[9px] font-bold uppercase tracking-wider text-secondary">
+                        <span className="mt-1 block admin-badge-text uppercase text-secondary">
                           {t('allRequests.archive.archivedBadge', { defaultValue: isAr ? 'مؤرشف' : 'Archived' })}
                         </span>
                       )}
@@ -660,30 +660,30 @@ export default function AllRequests() {
 
                     {/* Customer */}
                     <td data-label={t('allRequests.table.customer')} className="px-6 py-5">
-                      <span className="block font-bold text-on-surface text-sm">{req.customerName}</span>
+                      <span className="block font-semibold text-on-surface admin-body-text">{req.customerName}</span>
                       {req.companyName && (
-                        <span className="block text-xs text-secondary font-medium">{req.companyName}</span>
+                        <span className="block admin-card-desc text-secondary">{req.companyName}</span>
                       )}
                     </td>
 
                     {/* Contact */}
                     <td data-label={t('allRequests.table.contact')} className="px-6 py-5">
-                      <span className="block text-sm sm:text-base font-extrabold text-on-surface font-mono tracking-tight">{req.phone}</span>
-                      <span className="text-xs text-slate-400 font-mono">{req.email}</span>
+                      <span className="block admin-body-text font-semibold text-on-surface font-mono">{req.phone}</span>
+                      <span className="admin-card-desc text-slate-400 font-mono">{req.email}</span>
                     </td>
 
                     {/* Subject / Project */}
                     <td data-label={t('allRequests.table.subject')} className="px-6 py-5 max-w-xs">
-                      <span className="block font-bold text-on-surface text-xs uppercase tracking-tight truncate">
+                      <span className="block font-semibold text-on-surface text-xs uppercase tracking-tight truncate">
                         {req.subject}
                       </span>
                       {req.details && (
-                        <p className="text-xs text-secondary line-clamp-1 italic">{req.details}</p>
+                        <p className="admin-card-desc text-secondary line-clamp-1 italic">{req.details}</p>
                       )}
                     </td>
 
                     {/* Date */}
-                    <td data-label={t('allRequests.table.date')} className="px-6 py-5 whitespace-nowrap text-xs text-secondary font-mono">
+                    <td data-label={t('allRequests.table.date')} className="px-6 py-5 whitespace-nowrap admin-card-desc text-secondary font-mono">
                       {req.date ? formatDate(req.date, isAr ? 'ar' : 'en-US') : '—'}
                     </td>
 
@@ -692,7 +692,7 @@ export default function AllRequests() {
                       {(() => {
                         const sc = getStatusConfig(req.status)
                         return (
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-black font-headline uppercase tracking-wider rounded-sm border ${sc.bg} ${sc.text} ${sc.border} shadow-xs`}>
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 admin-badge-text uppercase rounded-sm border ${sc.bg} ${sc.text} ${sc.border} shadow-xs`}>
                             <span className={`w-2 h-2 rounded-full shrink-0 ${sc.dot}`} />
                             <span>{getStatusLabel(req.type, req.status)}</span>
                           </span>
@@ -705,7 +705,7 @@ export default function AllRequests() {
                       <button
                         type="button"
                         onClick={() => setSelectedRequest(req)}
-                        className="row-actions inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-low border border-surface-variant hover:border-tertiary text-primary hover:text-tertiary font-bold text-xs transition-colors uppercase tracking-wider"
+                        className="row-actions inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface-container-low border border-surface-variant hover:border-tertiary text-primary hover:text-tertiary admin-card-label transition-colors uppercase"
                       >
                         <span>{t('quotes.table.review')}</span>
                         <span className="material-symbols-outlined text-base rtl:rotate-180">arrow_forward</span>
@@ -736,19 +736,19 @@ export default function AllRequests() {
             <div className="flex items-center justify-between border-b border-surface-variant bg-surface-container-low px-6 py-5">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getTypeBadge(selectedRequest.type)}`}>
+                  <span className={`inline-flex items-center px-2 py-0.5 admin-badge-text uppercase ${getTypeBadge(selectedRequest.type)}`}>
                     {t(`allRequests.type.${selectedRequest.type}`)}
                   </span>
                   {selectedRequest.raw.archived_at && (
-                    <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-slate-300 bg-slate-100 text-slate-700">
+                    <span className="inline-flex items-center px-2 py-0.5 admin-badge-text uppercase border border-slate-300 bg-slate-100 text-slate-700">
                       {t('allRequests.archive.archivedBadge', { defaultValue: isAr ? 'مؤرشف' : 'Archived' })}
                     </span>
                   )}
-                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">
+                  <span className="admin-meta-sub font-mono text-slate-400 uppercase tracking-widest">
                     ID: {selectedRequest.id}
                   </span>
                 </div>
-                <h3 className="text-xl font-black font-headline tracking-tighter text-on-surface uppercase sm:text-2xl">
+                <h3 className="admin-modal-title text-on-surface uppercase">
                   {selectedRequest.type === 'boq'
                     ? t('boq.modal.title')
                     : selectedRequest.type === 'visit'
@@ -771,17 +771,17 @@ export default function AllRequests() {
               {/* Customer & Status row */}
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
-                  <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-1">
+                  <label className="admin-form-label text-tertiary block mb-1">
                     {t(`${selectedRequest.type === 'boq' ? 'boq' : selectedRequest.type === 'visit' ? 'visits' : 'quotes'}.modal.customer_label`)}
                   </label>
-                  <p className="font-bold text-on-surface text-base">{selectedRequest.customerName}</p>
+                  <p className="font-semibold text-on-surface text-sm">{selectedRequest.customerName}</p>
                   {selectedRequest.companyName && (
-                    <p className="text-xs text-secondary font-semibold">{selectedRequest.companyName}</p>
+                    <p className="admin-card-desc text-secondary font-medium">{selectedRequest.companyName}</p>
                   )}
-                  <p className="text-xs text-secondary font-mono mt-1">{selectedRequest.email}</p>
-                  <p className="text-base sm:text-lg font-extrabold text-on-surface font-mono tracking-tight mt-1">{selectedRequest.phone}</p>
+                  <p className="admin-card-desc text-secondary font-mono mt-1">{selectedRequest.email}</p>
+                  <p className="text-sm font-semibold text-on-surface font-mono tracking-tight mt-1">{selectedRequest.phone}</p>
                   {selectedRequest.raw.whatsapp_number && (
-                    <p className="text-sm font-bold text-emerald-600 font-mono mt-0.5">
+                    <p className="admin-body-text font-semibold text-emerald-600 font-mono mt-0.5">
                       WA: {selectedRequest.raw.whatsapp_number}
                     </p>
                   )}
@@ -789,13 +789,13 @@ export default function AllRequests() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block">
+                    <label className="admin-form-label text-tertiary block">
                       {t(`${selectedRequest.type === 'boq' ? 'boq' : selectedRequest.type === 'visit' ? 'visits' : 'quotes'}.modal.status_label`)}
                     </label>
                     {(() => {
                       const msc = getStatusConfig(selectedRequest.status)
                       return (
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-black font-headline uppercase tracking-wider rounded-sm border ${msc.bg} ${msc.text} ${msc.border}`}>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 admin-badge-text uppercase rounded-sm border ${msc.bg} ${msc.text} ${msc.border}`}>
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${msc.dot}`} />
                           <span>{getStatusLabel(selectedRequest.type, selectedRequest.status)}</span>
                         </span>
@@ -803,7 +803,7 @@ export default function AllRequests() {
                     })()}
                   </div>
                   {savingStatus && (
-                    <span className="text-xs text-tertiary font-normal mb-1 block">
+                    <span className="admin-card-desc text-tertiary mb-1 block">
                       {t(`${selectedRequest.type === 'boq' ? 'boq' : selectedRequest.type === 'visit' ? 'visits' : 'quotes'}.modal.saving`)}
                     </span>
                   )}
@@ -811,7 +811,7 @@ export default function AllRequests() {
                     value={selectedRequest.status}
                     onChange={(e) => handleStatusChange(selectedRequest, e.target.value)}
                     disabled={savingStatus || !statusCatalog?.statuses?.length}
-                    className={`w-full bg-surface-container-low border-2 ${getStatusConfig(selectedRequest.status).border} px-3 py-2 text-sm font-black text-on-surface focus:outline-none focus:ring-1 focus:ring-tertiary uppercase disabled:opacity-50`}
+                    className={`w-full bg-surface-container-low border-2 ${getStatusConfig(selectedRequest.status).border} px-3 py-2 admin-input-text font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-tertiary uppercase disabled:opacity-50`}
                   >
                     {(statusCatalog?.statuses || [{ value: selectedRequest.status }]).map((status) => (
                       <option key={status.value} value={status.value}>
@@ -820,14 +820,14 @@ export default function AllRequests() {
                     ))}
                   </select>
                   {statusCatalog?.statuses?.find((status) => status.value === selectedRequest.status)?.description && (
-                    <p className="mt-1 text-[11px] leading-relaxed text-secondary">
+                    <p className="mt-1 admin-card-desc text-secondary">
                       {t(`allRequests.status_description.${selectedRequest.status}`, {
                         defaultValue: statusCatalog.statuses.find((status) => status.value === selectedRequest.status).description,
                       })}
                     </p>
                   )}
                   {selectedRequest.type === 'quote' && selectedRequest.status === 'completed' && statusCatalog?.request_specific_notes?.quote_completed && (
-                    <p className="mt-1 border-s-2 border-tertiary ps-2 text-[11px] leading-relaxed text-secondary">
+                    <p className="mt-1 border-s-2 border-tertiary ps-2 admin-card-desc text-secondary">
                       {t('allRequests.quote_completed_note', {
                         defaultValue: statusCatalog.request_specific_notes.quote_completed,
                       })}
@@ -841,27 +841,27 @@ export default function AllRequests() {
                 <section className="border border-surface-variant bg-surface-container-low p-4 space-y-3">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-on-surface">
+                      <h4 className="admin-card-label uppercase text-on-surface">
                         {t('allRequests.notification.title')}
                       </h4>
-                      <p className="mt-1 text-sm font-bold text-secondary">
+                      <p className="mt-1 admin-body-text font-semibold text-secondary">
                         {t(`allRequests.notification.status.${selectedRequest.raw.notification_status || 'pending'}`)}
                       </p>
                     </div>
-                    <span className="text-xs font-mono text-secondary">
+                    <span className="admin-card-desc font-mono text-secondary">
                       {t('allRequests.notification.attempts', {
                         count: selectedRequest.raw.notification_attempts || 0,
                       })}
                     </span>
                   </div>
                   {selectedRequest.raw.notification_last_attempt_at && (
-                    <p className="text-xs text-secondary">
+                    <p className="admin-card-desc text-secondary">
                       {t('allRequests.notification.last_attempt')}:{' '}
                       {formatDate(selectedRequest.raw.notification_last_attempt_at, isAr ? 'ar' : 'en-US')}
                     </p>
                   )}
                   {selectedRequest.raw.notification_error_message && (
-                    <p className="text-xs text-error">
+                    <p className="admin-card-desc text-error">
                       {selectedRequest.raw.notification_error_message}
                       {selectedRequest.raw.notification_error_code
                         ? ` (${selectedRequest.raw.notification_error_code})`
@@ -882,7 +882,7 @@ export default function AllRequests() {
                   {notificationFeedback && (
                     <p
                       role="status"
-                      className={`text-xs font-bold ${
+                      className={`admin-card-desc font-semibold ${
                         notificationFeedback.type === 'success' ? 'text-emerald-700' : 'text-error'
                       }`}
                     >
@@ -894,7 +894,7 @@ export default function AllRequests() {
 
               {Array.isArray(selectedRequest.raw.attachments) && selectedRequest.raw.attachments.length > 0 && (
                 <section className="border border-surface-variant bg-surface-container-low p-4 space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-on-surface">
+                  <h4 className="admin-card-label uppercase text-on-surface">
                     {t('allRequests.attachments.title', { defaultValue: isAr ? 'المرفقات' : 'Attachments' })}
                   </h4>
                   {selectedRequest.raw.attachments.map((attachment) => (
@@ -902,14 +902,14 @@ export default function AllRequests() {
                       key={attachment.id}
                       className="flex items-center justify-between gap-3 border border-surface-variant bg-white p-2.5"
                     >
-                      <span className="min-w-0 truncate text-xs text-secondary">
+                      <span className="min-w-0 truncate admin-body-text text-secondary">
                         {attachment.original_filename || t('allRequests.attachments.file', { defaultValue: isAr ? 'ملف مرفق' : 'Attachment' })}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAttachmentDownload(attachment)}
                         disabled={downloadingAttachmentId !== null}
-                        className="shrink-0 text-xs font-bold uppercase text-tertiary hover:underline disabled:opacity-50"
+                        className="shrink-0 admin-card-label uppercase text-tertiary hover:underline disabled:opacity-50"
                       >
                         {downloadingAttachmentId === attachment.id
                           ? t('allRequests.attachments.downloading', { defaultValue: isAr ? 'جارٍ التنزيل' : 'Downloading' })
@@ -918,7 +918,7 @@ export default function AllRequests() {
                     </div>
                   ))}
                   {attachmentFeedback && (
-                    <p role="alert" className="text-xs font-bold text-error">{attachmentFeedback}</p>
+                    <p role="alert" className="admin-card-desc font-semibold text-error">{attachmentFeedback}</p>
                   )}
                 </section>
               )}
@@ -926,15 +926,15 @@ export default function AllRequests() {
               {selectedRequest.type === 'boq' && (
                 <>
                   <div className="p-4 bg-surface-container-low border-s-4 border-emerald-600 space-y-2">
-                    <label className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest block mb-1">
+                    <label className="admin-form-label text-emerald-700 block mb-1">
                       {t('boq.modal.project_label')}
                     </label>
-                    <p className="text-base font-black text-on-surface uppercase tracking-tight">
+                    <p className="admin-section-title text-on-surface uppercase">
                       {selectedRequest.raw.project_name}
                     </p>
-                    <div className="grid grid-cols-2 gap-4 text-xs text-secondary">
+                    <div className="grid grid-cols-2 gap-4 admin-card-desc text-secondary">
                       <div>
-                        <span className="font-bold text-on-surface">{t('boq.modal.type_label')}:</span>{' '}
+                        <span className="font-semibold text-on-surface">{t('boq.modal.type_label')}:</span>{' '}
                         {selectedRequest.raw.project_type
                           ? t(`boq.project_types.${selectedRequest.raw.project_type.toLowerCase()}`, {
                               defaultValue: selectedRequest.raw.project_type,
@@ -942,7 +942,7 @@ export default function AllRequests() {
                           : '—'}
                       </div>
                       <div>
-                        <span className="font-bold text-on-surface">{t('boq.modal.location_label') || (isAr ? 'الموقع' : 'Location')}:</span>{' '}
+                        <span className="font-semibold text-on-surface">{t('boq.modal.location_label') || (isAr ? 'الموقع' : 'Location')}:</span>{' '}
                         {selectedRequest.raw.project_location || '—'}
                       </div>
                     </div>
@@ -950,10 +950,10 @@ export default function AllRequests() {
 
                   {selectedRequest.raw.additional_requirements && (
                     <div>
-                      <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-2">
+                      <label className="admin-form-label text-tertiary block mb-2">
                         {t('boq.modal.additional_label')}
                       </label>
-                      <div className="bg-surface-container-low p-4 border border-surface-variant text-sm text-secondary leading-relaxed max-h-36 overflow-y-auto">
+                      <div className="bg-surface-container-low p-4 border border-surface-variant admin-body-text text-secondary max-h-36 overflow-y-auto">
                         {selectedRequest.raw.additional_requirements}
                       </div>
                     </div>
@@ -965,17 +965,17 @@ export default function AllRequests() {
               {selectedRequest.type === 'quote' && (
                 <>
                   <div className="p-4 bg-surface-container-low border-s-4 border-tertiary">
-                    <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-1">
+                    <label className="admin-form-label text-tertiary block mb-1">
                       {t('quotes.modal.product_label')}
                     </label>
-                    <p className="text-lg font-black text-on-surface uppercase tracking-tight">
+                    <p className="admin-section-title text-on-surface uppercase">
                       {getQuoteProductName(selectedRequest.raw, {
                         isArabic: isAr,
                         generalInquiry: t('quotes.modal.product_default'),
                       })}
                     </p>
                     {selectedRequest.raw.product_id && (
-                      <p className="text-xs font-mono text-secondary italic">
+                      <p className="admin-card-desc font-mono text-secondary italic">
                         {t('quotes.modal.product_ref')}: {selectedRequest.raw.product_id}
                       </p>
                     )}
@@ -983,10 +983,10 @@ export default function AllRequests() {
 
                   {selectedRequest.details && (
                     <div>
-                      <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-2">
+                      <label className="admin-form-label text-tertiary block mb-2">
                         {t('quotes.modal.specs_label')}
                       </label>
-                      <div className="bg-surface-container-low p-4 border border-surface-variant text-sm text-secondary leading-relaxed max-h-36 overflow-y-auto">
+                      <div className="bg-surface-container-low p-4 border border-surface-variant admin-body-text text-secondary max-h-36 overflow-y-auto">
                         {selectedRequest.details}
                       </div>
                     </div>
@@ -998,21 +998,21 @@ export default function AllRequests() {
               {selectedRequest.type === 'visit' && (
                 <>
                   <div className="p-4 bg-surface-container-low border-s-4 border-blue-600 space-y-2">
-                    <label className="text-[10px] font-bold text-blue-700 uppercase tracking-widest block mb-1">
+                    <label className="admin-form-label text-blue-700 block mb-1">
                       {t('visits.modal.factory_label')}
                     </label>
-                    <p className="text-base font-black text-on-surface uppercase tracking-tight">
+                    <p className="admin-section-title text-on-surface uppercase">
                       {[selectedRequest.raw.factory_name, selectedRequest.raw.factory_activity].filter(Boolean).join(' — ') || '—'}
                     </p>
-                    <div className="grid grid-cols-2 gap-4 text-xs text-secondary">
+                    <div className="grid grid-cols-2 gap-4 admin-card-desc text-secondary">
                       <div>
-                        <span className="font-bold text-on-surface">
+                        <span className="font-semibold text-on-surface">
                           {t('visits.modal.address', { defaultValue: t('visits.modal.address_label', { defaultValue: isAr ? 'العنوان' : 'Address' }) })}:
                         </span>{' '}
                         {selectedRequest.raw.address || '—'}
                       </div>
                       <div>
-                        <span className="font-bold text-on-surface">
+                        <span className="font-semibold text-on-surface">
                           {t('visits.modal.preferred_date', { defaultValue: t('visits.modal.date_label', { defaultValue: isAr ? 'التاريخ المفضل' : 'Preferred Date' }) })}:
                         </span>{' '}
                         {selectedRequest.raw.preferred_date ? formatDate(selectedRequest.raw.preferred_date, isAr ? 'ar' : 'en-US') : '—'}
@@ -1022,10 +1022,10 @@ export default function AllRequests() {
 
                   {selectedRequest.details && (
                     <div>
-                      <label className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-2">
+                      <label className="admin-form-label text-tertiary block mb-2">
                         {t('visits.modal.details_label')}
                       </label>
-                      <div className="bg-surface-container-low p-4 border border-surface-variant text-sm text-secondary leading-relaxed max-h-36 overflow-y-auto">
+                      <div className="bg-surface-container-low p-4 border border-surface-variant admin-body-text text-secondary max-h-36 overflow-y-auto">
                         {selectedRequest.details}
                       </div>
                     </div>
@@ -1053,7 +1053,7 @@ export default function AllRequests() {
                   <button
                     type="button"
                     onClick={() => handleDelete(selectedRequest)}
-                    className="text-xs font-bold uppercase text-error hover:opacity-70 transition-opacity"
+                    className="admin-card-label uppercase text-error hover:opacity-70 transition-opacity"
                   >
                     {t(`${selectedRequest.type === 'boq' ? 'boq' : selectedRequest.type === 'visit' ? 'visits' : 'quotes'}.modal.delete`)}
                   </button>

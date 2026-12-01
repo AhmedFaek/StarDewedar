@@ -87,10 +87,10 @@ export default function AttachmentCleanup() {
         <div className="space-y-6 p-4 sm:p-6">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="font-headline text-2xl font-black text-on-surface">
+                    <h1 className="admin-page-title text-on-surface">
                         {t('attachmentCleanup.title')}
                     </h1>
-                    <p className="mt-1 max-w-2xl text-sm text-secondary">
+                    <p className="mt-1 max-w-2xl admin-page-subtitle text-secondary">
                         {t('attachmentCleanup.description')}
                     </p>
                 </div>
@@ -101,7 +101,7 @@ export default function AttachmentCleanup() {
                             setPage(0)
                             setStatus(event.target.value)
                         }}
-                        className="border border-outline-variant bg-white px-3 py-2 text-sm text-on-surface"
+                        className="border border-outline-variant bg-white px-3 py-2 admin-input-text text-on-surface"
                         aria-label={t('attachmentCleanup.filterLabel')}
                     >
                         <option value="">
@@ -118,18 +118,18 @@ export default function AttachmentCleanup() {
             </header>
 
             {error && (
-                <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800">
+                <p role="alert" className="border border-red-200 bg-red-50 p-3 admin-body-text font-medium text-red-800">
                     {error}
                 </p>
             )}
 
             <section className="overflow-hidden border border-outline-variant bg-white">
                 {loading ? (
-                    <p className="p-6 text-sm text-secondary">
+                    <p className="p-6 admin-body-text text-secondary">
                         {t('attachmentCleanup.loading')}
                     </p>
                 ) : operations.length === 0 ? (
-                    <p className="p-6 text-sm text-secondary">
+                    <p className="p-6 admin-body-text text-secondary">
                         {t('attachmentCleanup.empty')}
                     </p>
                 ) : (
@@ -138,20 +138,20 @@ export default function AttachmentCleanup() {
                             <article key={operation.id} className="grid gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                                 <div className="min-w-0 space-y-2">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_STYLES[operation.status] || STATUS_STYLES.FAILED}`}>
+                                        <span className={`border px-2 py-0.5 admin-badge-text uppercase ${STATUS_STYLES[operation.status] || STATUS_STYLES.FAILED}`}>
                                             {statusLabel(operation.status)}
                                         </span>
-                                        <span className="text-xs font-bold uppercase text-secondary">
+                                        <span className="admin-card-label uppercase text-secondary">
                                             {requestTypeLabel(operation.request_type)}
                                         </span>
-                                        <span className="font-mono text-[11px] text-secondary">
+                                        <span className="font-mono admin-card-desc text-secondary">
                                             {operation.request_id}
                                         </span>
                                     </div>
-                                    <p className="truncate text-sm font-semibold text-on-surface">
+                                    <p className="truncate admin-body-text font-semibold text-on-surface">
                                         {operation.attachment?.original_filename || t('attachmentCleanup.unknownFile')}
                                     </p>
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
+                                    <div className="flex flex-wrap gap-x-4 gap-y-1 admin-card-desc text-secondary">
                                         <span>
                                             {t('attachmentCleanup.attempts')}: {operation.attempt_count}
                                         </span>
@@ -161,7 +161,7 @@ export default function AttachmentCleanup() {
                                         </span>
                                     </div>
                                     {operation.error_code && (
-                                        <p className="text-xs font-medium text-red-700">{errorLabel(operation.error_code)}</p>
+                                        <p className="admin-card-desc font-medium text-red-700">{errorLabel(operation.error_code)}</p>
                                     )}
                                 </div>
                                 {canRetryOperation(operation) && (
@@ -190,7 +190,7 @@ export default function AttachmentCleanup() {
                 >
                     {t('attachmentCleanup.previous')}
                 </Button>
-                <span className="text-xs font-medium text-secondary">
+                <span className="admin-meta-text text-secondary">
                     {t('attachmentCleanup.page')} {page + 1}
                 </span>
                 <Button

@@ -12,7 +12,7 @@ export const TableCard = ({
     <Card>
       {/* Header */}
       <div className="px-8 py-6 border-b border-outline-variant border-opacity-10 flex justify-between items-center">
-        <h3 className="font-headline font-black text-xl uppercase tracking-tight text-on-surface">
+        <h3 className="admin-section-title uppercase text-on-surface">
           {title}
         </h3>
       </div>
@@ -25,7 +25,7 @@ export const TableCard = ({
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="px-8 py-4 text-xs font-bold font-headline uppercase tracking-widest text-secondary"
+                  className="px-8 py-4 admin-table-th text-secondary"
                 >
                   {column.label}
                 </th>

@@ -114,10 +114,10 @@ export default function Dashboard() {
     <div>
       {/* Page Header */}
       <div className="mb-8 sm:mb-10">
-        <h2 className="text-3xl font-black font-headline tracking-tighter text-slate-900 uppercase leading-none sm:text-4xl lg:text-5xl">
+        <h2 className="admin-page-title text-slate-900 uppercase">
           {t('dashboard.title')}
         </h2>
-        <p className="mt-2 text-sm text-slate-500 font-medium max-w-2xl">
+        <p className="mt-2 admin-page-subtitle text-slate-500 max-w-2xl">
           {t('dashboard.subtitle', 'Real-time summary of store operations, customer requests, and website performance')}
         </p>
       </div>
@@ -130,10 +130,10 @@ export default function Dashboard() {
               <span className="material-symbols-outlined text-2xl select-none">priority_high</span>
             </div>
             <div>
-              <h4 className="font-headline font-bold text-sm uppercase tracking-wider text-amber-950">
+              <h4 className="admin-section-title uppercase text-amber-950">
                 {t('dashboard.pending_alert_title')}
               </h4>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              <p className="admin-page-subtitle text-slate-600 mt-0.5">
                 {t('dashboard.pending_alert_desc')}
               </p>
             </div>
@@ -142,28 +142,28 @@ export default function Dashboard() {
             {pendingQuotes > 0 && (
               <Link
                 to="/requests?tab=quote"
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold font-headline uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-amber-600"
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3.5 py-2 admin-card-label uppercase text-white shadow-xs transition-colors hover:bg-amber-600"
               >
                 <span>{t('dashboard.quote_requests')}</span>
-                <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-black">{pendingQuotes}</span>
+                <span className="rounded-full bg-white/25 px-2 py-0.5 admin-badge-text">{pendingQuotes}</span>
               </Link>
             )}
             {pendingVisits > 0 && (
               <Link
                 to="/requests?tab=visit"
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold font-headline uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-primary-container"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 admin-card-label uppercase text-white shadow-xs transition-colors hover:bg-primary-container"
               >
                 <span>{t('dashboard.visit_requests')}</span>
-                <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-black">{pendingVisits}</span>
+                <span className="rounded-full bg-white/25 px-2 py-0.5 admin-badge-text">{pendingVisits}</span>
               </Link>
             )}
             {pendingBOQs > 0 && (
               <Link
                 to="/requests?tab=boq"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold font-headline uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-emerald-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 admin-card-label uppercase text-white shadow-xs transition-colors hover:bg-emerald-700"
               >
                 <span>{t('dashboard.boq_requests')}</span>
-                <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-black">{pendingBOQs}</span>
+                <span className="rounded-full bg-white/25 px-2 py-0.5 admin-badge-text">{pendingBOQs}</span>
               </Link>
             )}
           </div>
@@ -178,12 +178,12 @@ export default function Dashboard() {
               <span className="material-symbols-outlined text-base">notifications_active</span>
             </span>
             <div>
-              <h3 className="text-base font-black font-headline tracking-tight text-slate-900 uppercase">
+              <h3 className="admin-section-title text-slate-900 uppercase">
                 {t('dashboard.section_requests', 'Pending Inquiries & Requests')}
               </h3>
             </div>
           </div>
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+          <span className="admin-card-desc text-slate-400 hidden sm:inline">
             {t('dashboard.section_requests_desc', 'Customer actions requiring prompt review')}
           </span>
         </div>
@@ -205,12 +205,12 @@ export default function Dashboard() {
               <span className="material-symbols-outlined text-base">dashboard_customize</span>
             </span>
             <div>
-              <h3 className="text-base font-black font-headline tracking-tight text-slate-900 uppercase">
+              <h3 className="admin-section-title text-slate-900 uppercase">
                 {t('dashboard.section_overview', 'Catalog & Operations')}
               </h3>
             </div>
           </div>
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+          <span className="admin-card-desc text-slate-400 hidden sm:inline">
             {t('dashboard.section_overview_desc', 'Core business metrics and client engagement')}
           </span>
         </div>

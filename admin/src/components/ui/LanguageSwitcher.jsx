@@ -9,7 +9,7 @@ export default function LanguageSwitcher({ className = '' }) {
   return (
     <button
       onClick={toggle}
-      className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest text-secondary hover:text-primary transition-colors ${className}`}
+      className={`flex items-center gap-2 admin-nav-label uppercase text-secondary hover:text-primary transition-colors ${className}`}
       title={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
     >
       <span className="material-symbols-outlined text-sm">language</span>

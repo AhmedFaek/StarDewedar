@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '../components'
+import { Button, ImageUploadPreview } from '../components'
 import { Pagination } from '../components/ui/Pagination'
 import { formatCurrency, formatDate } from '../utils/helpers'
 import { getAllProjects, createProject, updateProject, deleteProject } from '../services/projectService'
@@ -14,7 +14,7 @@ export default function Projects() {
   const [currentPage, setCurrentPage] = useState(1)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
-  const [selectedImageCount, setSelectedImageCount] = useState(0)
+  const [selectedImages, setSelectedImages] = useState([])
   const [isSaving, setIsSaving] = useState(false)
   const [budgetDisplay, setBudgetDisplay] = useState('')
 
@@ -67,14 +67,14 @@ export default function Projects() {
   const openAddModal = () => {
     setSelectedProject({ title_en: '', title_ar: '', description_en: '', description_ar: '', client_name: '', budget: '', start_date: '', end_date: '', location_en: '', location_ar: '', category_id: '', images: [] })
     setBudgetDisplay('')
-    setSelectedImageCount(0)
+    setSelectedImages([])
     setIsModalOpen(true)
   }
 
   const openEditModal = (project) => {
     setSelectedProject(project)
     setBudgetDisplay(formatBudgetInput(project.budget))
-    setSelectedImageCount(0)
+    setSelectedImages([])
     setIsModalOpen(true)
   }
 
@@ -98,8 +98,11 @@ export default function Projects() {
         const updateData = Object.fromEntries(formData.entries())
         await updateProject(selectedProject.id, updateData)
       } else {
+        formData.delete('images')
+        selectedImages.forEach((img) => formData.append('images', img))
         await createProject(formData)
       }
+      setSelectedImages([])
       setIsModalOpen(false)
       fetchProjects()
     } catch (error) {
@@ -119,10 +122,10 @@ export default function Projects() {
     <div className="max-w-full relative">
       <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between lg:mb-12">
         <div>
-          <span className="text-tertiary font-bold tracking-widest text-xs uppercase mb-2 block">
+          <span className="text-tertiary admin-meta-text uppercase mb-2 block">
             {t('projects.subtitle')}
           </span>
-          <h2 className="text-3xl font-black font-headline tracking-tighter text-on-surface leading-none sm:text-4xl lg:text-5xl">
+          <h2 className="admin-page-title text-on-surface">
             {t('projects.title')}<span className="text-on-surface">.</span>
           </h2>
         </div>
@@ -136,43 +139,43 @@ export default function Projects() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container-low border-b border-surface-variant">
-                <th className="px-8 py-5 text-xs font-bold uppercase text-secondary">{t('projects.table.code')}</th>
-                <th className="px-8 py-5 text-xs font-bold uppercase text-secondary">{t('projects.table.details')}</th>
-                <th className="px-8 py-5 text-xs font-bold uppercase text-secondary">{t('projects.table.timeline')}</th>
-                <th className="px-8 py-5 text-xs font-bold uppercase text-secondary text-right">{t('projects.table.budget')}</th>
-                <th className="px-8 py-5 text-xs font-bold uppercase text-secondary text-right">{t('projects.table.management')}</th>
+                <th className="px-8 py-5 admin-table-th text-secondary">{t('projects.table.code')}</th>
+                <th className="px-8 py-5 admin-table-th text-secondary">{t('projects.table.details')}</th>
+                <th className="px-8 py-5 admin-table-th text-secondary">{t('projects.table.timeline')}</th>
+                <th className="px-8 py-5 admin-table-th text-secondary text-right">{t('projects.table.budget')}</th>
+                <th className="px-8 py-5 admin-table-th text-secondary text-right">{t('projects.table.management')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-variant">
               {loading ? (
-                <tr><td colSpan="5" className="p-10 text-center text-secondary font-bold">{t('common.loading')}</td></tr>
+                <tr><td colSpan="5" className="p-10 text-center text-secondary font-semibold">{t('common.loading')}</td></tr>
               ) : displayedData.length > 0 ? (
                 displayedData.map((project) => (
                   <tr key={project.id} className="group hover:bg-surface-container-low transition-colors">
-                    <td className="px-8 py-6 text-xs font-mono text-slate-400">
+                    <td className="px-8 py-6 admin-card-desc font-mono text-slate-400">
                       PRJ-{String(project.id).slice(0, 5).toUpperCase()}
                     </td>
                     <td className="px-8 py-6">
-                      <span className="block font-bold text-on-surface uppercase">{project.title_en}</span>
-                      <span className="block text-sm text-secondary">{project.title_ar}</span>
-                      <span className="text-sm text-secondary uppercase mt-1 block">{project.client_name}</span>
-                      <div className="text-[13px] text-tertiary uppercase mt-1">{project.location_en}</div>
+                      <span className="block font-semibold text-on-surface uppercase admin-body-text">{project.title_en}</span>
+                      <span className="block admin-card-desc text-secondary">{project.title_ar}</span>
+                      <span className="admin-card-desc text-secondary uppercase mt-1 block">{project.client_name}</span>
+                      <div className="admin-card-desc text-tertiary uppercase mt-1">{project.location_en}</div>
                     </td>
                     <td className="px-8 py-6">
-                      <div className="text-sm text-on-surface">{formatDate(project.start_date)}</div>
-                      <div className="text-[12px] text-tertiary font-bold uppercase">
+                      <div className="admin-body-text text-on-surface">{formatDate(project.start_date)}</div>
+                      <div className="admin-card-desc text-tertiary font-semibold uppercase">
                         {t('projects.table.timeline_to')} {formatDate(project.end_date)}
                       </div>
                     </td>
-                    <td className="px-8 py-6 text-right font-mono font-bold text-on-surface">
+                    <td className="px-8 py-6 text-right font-mono font-semibold text-on-surface admin-body-text">
                       {formatCurrency(project.budget)}
                     </td>
                     <td className="px-8 py-6 text-right">
                       <div className="row-actions flex justify-end gap-4">
-                        <button onClick={() => openEditModal(project)} className="text-primary hover:text-tertiary transition-colors flex items-center gap-1 text-xs font-bold font-headline uppercase tracking-widest">
+                        <button onClick={() => openEditModal(project)} className="text-primary hover:text-tertiary transition-colors flex items-center gap-1 admin-card-label uppercase">
                           <span className="material-symbols-outlined text-sm">edit</span>{t('common.edit')}
                         </button>
-                        <button onClick={() => handleDelete(project.id)} className="text-error hover:opacity-70 transition-opacity flex items-center gap-1 text-xs font-bold font-headline uppercase tracking-widest">
+                        <button onClick={() => handleDelete(project.id)} className="text-error hover:opacity-70 transition-opacity flex items-center gap-1 admin-card-label uppercase">
                           <span className="material-symbols-outlined text-sm">delete</span>{t('common.delete')}
                         </button>
                       </div>
@@ -180,7 +183,7 @@ export default function Projects() {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan="5" className="px-8 py-12 text-center text-secondary font-bold uppercase tracking-widest">{t('projects.no_projects')}</td></tr>
+                <tr><td colSpan="5" className="px-8 py-12 text-center text-secondary admin-card-label uppercase">{t('projects.no_projects')}</td></tr>
               )}
             </tbody>
           </table>
@@ -193,7 +196,7 @@ export default function Projects() {
           <div className="bg-surface-container-lowest border border-surface-variant w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
             <form onSubmit={handleSave}>
               <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-variant bg-surface-container-low px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
-                <h3 className="text-xl font-black uppercase sm:text-2xl">
+                <h3 className="admin-modal-title uppercase text-on-surface">
                   {selectedProject?.id ? t('projects.modal.edit_title') : t('projects.modal.add_title')}.
                 </h3>
                 <button type="button" onClick={() => setIsModalOpen(false)} className="material-symbols-outlined">close</button>
@@ -202,20 +205,20 @@ export default function Projects() {
               <div className="space-y-6 p-4 sm:p-6 lg:p-8">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">Title (EN)</label>
-                    <input name="title_en" className="w-full border border-surface-variant px-4 py-3 uppercase font-bold focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_en} placeholder="e.g. Solar Power Integration" required />
+                    <label className="admin-form-label text-tertiary mb-1 block">Title (EN)</label>
+                    <input name="title_en" className="w-full border border-surface-variant px-4 py-3 admin-input-text uppercase font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_en} placeholder="e.g. Solar Power Integration" required />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">العنوان (AR)</label>
-                    <input name="title_ar" className="w-full border border-surface-variant px-4 py-3 font-bold focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_ar} placeholder="مثال: دمج الطاقة الشمسية" required />
+                    <label className="admin-form-label text-tertiary mb-1 block">العنوان (AR)</label>
+                    <input name="title_ar" className="w-full border border-surface-variant px-4 py-3 admin-input-text font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_ar} placeholder="مثال: دمج الطاقة الشمسية" required />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">{t('projects.modal.client_label')}</label>
-                    <input name="client_name" className="w-full border border-surface-variant px-4 py-3 focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.client_name} placeholder="e.g. GreenTech Industries" />
+                    <label className="admin-form-label text-tertiary mb-1 block">{t('projects.modal.client_label')}</label>
+                    <input name="client_name" className="w-full border border-surface-variant px-4 py-3 admin-input-text focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.client_name} placeholder="e.g. GreenTech Industries" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">Category</label>
-                    <select name="category_id" className="w-full border border-surface-variant px-4 py-3 bg-surface-container-low" defaultValue={selectedProject?.category_id}>
+                    <label className="admin-form-label text-tertiary mb-1 block">Category</label>
+                    <select name="category_id" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.category_id}>
                       <option value="">{t('projects.modal.category_placeholder')}</option>
                       {categories.filter(cat => cat.type?.toLowerCase() === 'project').map(cat => (
                         <option key={cat.id} value={cat.id}>{cat.name_ar} ({cat.type})</option>
@@ -226,23 +229,23 @@ export default function Projects() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">Location (EN)</label>
-                    <input name="location_en" className="w-full border border-surface-variant px-4 py-3 focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.location_en} placeholder="e.g. 6th of October City" />
+                    <label className="admin-form-label text-tertiary mb-1 block">Location (EN)</label>
+                    <input name="location_en" className="w-full border border-surface-variant px-4 py-3 admin-input-text focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.location_en} placeholder="e.g. 6th of October City" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">الموقع (AR)</label>
-                    <input name="location_ar" className="w-full border border-surface-variant px-4 py-3 focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.location_ar} placeholder="مثال: مدينة السادس من أكتوبر" />
+                    <label className="admin-form-label text-tertiary mb-1 block">الموقع (AR)</label>
+                    <input name="location_ar" className="w-full border border-surface-variant px-4 py-3 admin-input-text focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.location_ar} placeholder="مثال: مدينة السادس من أكتوبر" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">{t('projects.modal.budget_label')}</label>
+                    <label className="admin-form-label text-tertiary mb-1 block">{t('projects.modal.budget_label')}</label>
                     {/* Display input — formats with commas as user types */}
                     <input
                       type="text"
                       inputMode="numeric"
-                      className="w-full border border-surface-variant px-4 py-3 font-mono bg-surface-container-low"
+                      className="w-full border border-surface-variant px-4 py-3 admin-input-text font-mono bg-surface-container-low"
                       value={budgetDisplay}
                       onChange={(e) => setBudgetDisplay(formatBudgetInput(e.target.value))}
                       placeholder="e.g. 1,500,000"
@@ -254,50 +257,54 @@ export default function Projects() {
 
                 <div className="grid grid-cols-1 gap-4 border border-surface-variant bg-surface-container-low p-4 sm:grid-cols-2 lg:gap-6">
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">{t('projects.modal.start_date_label')}</label>
-                    <input name="start_date" type="date" className="w-full border border-surface-variant px-4 py-2 text-sm bg-surface-container-lowest" defaultValue={toDateInputValue(selectedProject?.start_date)} />
+                    <label className="admin-form-label text-tertiary mb-1 block">{t('projects.modal.start_date_label')}</label>
+                    <input name="start_date" type="date" className="w-full border border-surface-variant px-4 py-2 admin-input-text bg-surface-container-lowest" defaultValue={toDateInputValue(selectedProject?.start_date)} />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">{t('projects.modal.end_date_label')}</label>
-                    <input name="end_date" type="date" className="w-full border border-surface-variant px-4 py-2 text-sm bg-surface-container-lowest" defaultValue={toDateInputValue(selectedProject?.end_date)} />
+                    <label className="admin-form-label text-tertiary mb-1 block">{t('projects.modal.end_date_label')}</label>
+                    <input name="end_date" type="date" className="w-full border border-surface-variant px-4 py-2 admin-input-text bg-surface-container-lowest" defaultValue={toDateInputValue(selectedProject?.end_date)} />
                   </div>
                 </div>
 
-                <div>
-                  <label className="text-[10px] font-bold text-tertiary uppercase mb-3 block">{t('projects.modal.gallery_label')}</label>
-                  <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                    <label className="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-surface-variant hover:border-tertiary bg-surface-container-low w-32 h-32 transition-colors">
-                      <span className="material-symbols-outlined text-tertiary">add_a_photo</span>
-                      <span className="text-[9px] font-bold uppercase mt-2">{t('projects.modal.gallery_browse')}</span>
-                      <input type="file" name="images" multiple className="hidden" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={(e) => e.target.files && setSelectedImageCount(e.target.files.length)} />
-                    </label>
-                    <div className="flex flex-col">
-                      <span className="text-xl font-black text-primary leading-none">{selectedImageCount}</span>
-                      <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">{t('projects.modal.gallery_new_images')}</span>
-                      <span className="mt-2 text-xs text-secondary">{t('projects.modal.gallery_limits')}</span>
-                      {selectedProject?.images?.length > 0 && (
-                        <span className="text-[10px] text-tertiary mt-1 italic">
-                          ({t('projects.modal.gallery_existing', { count: selectedProject.images.length })})
-                        </span>
-                      )}
+                <div className="pt-4 border-t border-surface-variant">
+                  {selectedProject?.id ? (
+                    <ImageUploadPreview
+                      mode="edit"
+                      existingImages={selectedProject.images || []}
+                      savedTitle={t('projects.modal.saved_images_title')}
+                      emptySavedText={t('projects.modal.no_saved_images')}
+                    />
+                  ) : (
+                    <div className="space-y-3">
+                      <label className="admin-form-label text-tertiary block">{t('projects.modal.gallery_label')}</label>
+                      <ImageUploadPreview
+                        mode="create"
+                        selectedFiles={selectedImages}
+                        onFilesChange={setSelectedImages}
+                        maxFiles={10}
+                        disabled={isSaving}
+                        uploadLabel={t('projects.modal.gallery_browse')}
+                        selectedCountText={`${selectedImages.length} ${t('projects.modal.gallery_new_images')}`}
+                        limitsText={t('projects.modal.gallery_limits')}
+                      />
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">Description (EN)</label>
-                    <textarea name="description_en" rows="4" className="w-full border border-surface-variant px-4 py-3 text-sm bg-surface-container-low" defaultValue={selectedProject?.description_en} placeholder="Project description in English" />
+                    <label className="admin-form-label text-tertiary mb-1 block">Description (EN)</label>
+                    <textarea name="description_en" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_en} placeholder="Project description in English" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-tertiary uppercase mb-1 block">الوصف (AR)</label>
-                    <textarea name="description_ar" rows="4" className="w-full border border-surface-variant px-4 py-3 text-sm bg-surface-container-low" defaultValue={selectedProject?.description_ar} placeholder="وصف المشروع بالعربية" />
+                    <label className="admin-form-label text-tertiary mb-1 block">الوصف (AR)</label>
+                    <textarea name="description_ar" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_ar} placeholder="وصف المشروع بالعربية" />
                   </div>
                 </div>
               </div>
 
               <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-surface-variant bg-surface-container-low px-4 py-4 sm:flex-row sm:justify-end sm:gap-4 sm:px-6 lg:px-8 lg:py-6">
-                <button type="button" className="text-xs font-bold uppercase tracking-widest text-secondary hover:text-primary disabled:opacity-50" onClick={() => setIsModalOpen(false)} disabled={isSaving}>
+                <button type="button" className="admin-card-label uppercase text-secondary hover:text-primary disabled:opacity-50" onClick={() => setIsModalOpen(false)} disabled={isSaving}>
                   {t('projects.modal.discard')}
                 </button>
                 <Button type="submit" variant="tertiary" disabled={isSaving} className="w-full sm:w-auto">{isSaving ? t('common.saving') : t('projects.modal.submit')}</Button>
