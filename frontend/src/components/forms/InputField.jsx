@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 export default function InputField({
   label,
   placeholder,
@@ -19,8 +21,10 @@ export default function InputField({
   inputMode,
   dir,
 }) {
+  const { i18n } = useTranslation()
   const inputId = id || name
   const showSuccess = Boolean(success && !error)
+  const isRtl = i18n.dir(i18n.resolvedLanguage || i18n.language) === 'rtl'
 
   return (
     <div className="flex flex-col">
@@ -37,6 +41,7 @@ export default function InputField({
       )}
       {variant === 'bordered' ? (
         <div
+          dir={isRtl ? 'rtl' : 'ltr'}
           className={`relative flex items-center w-full h-10 sm:h-11 rounded-xl border bg-slate-50/50 hover:bg-white focus-within:bg-white transition-all ${
             error
               ? 'border-red-400 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100'
@@ -48,28 +53,32 @@ export default function InputField({
               {prefix}
             </span>
           )}
-          <input
-            id={inputId}
-            type={type}
-            inputMode={inputMode}
-            dir={dir}
-            name={name}
-            value={value}
-            onChange={onChange}
-            onBlur={onBlur}
-            maxLength={maxLength}
-            placeholder={placeholder}
-            required={required}
-            aria-required={required ? 'true' : undefined}
-            aria-invalid={error ? 'true' : undefined}
-            disabled={disabled}
-            className={`w-full h-full bg-transparent px-3.5 ${
-              showSuccess ? 'pe-9' : ''
-            } font-body text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none ${className}`}
-          />
+          <div className="relative flex-1 min-w-0 h-full" dir={dir}>
+            <input
+              id={inputId}
+              type={type}
+              inputMode={inputMode}
+              dir={dir}
+              name={name}
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              maxLength={maxLength}
+              placeholder={placeholder}
+              required={required}
+              aria-required={required ? 'true' : undefined}
+              aria-invalid={error ? 'true' : undefined}
+              disabled={disabled}
+              className={`w-full h-full bg-transparent px-3.5 ${
+                showSuccess ? (isRtl ? 'pl-9' : 'pr-9') : ''
+              } font-body text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none ${className}`}
+            />
+          </div>
           {showSuccess && (
             <span
-              className="material-symbols-outlined text-[18px] text-emerald-500 absolute end-3 pointer-events-none select-none"
+              className={`material-symbols-outlined text-[18px] text-emerald-500 absolute ${
+                isRtl ? 'left-3' : 'right-3'
+              } pointer-events-none select-none`}
               aria-hidden="true"
               data-testid={`${inputId}-valid-check`}
             >

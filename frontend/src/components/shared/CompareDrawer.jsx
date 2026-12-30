@@ -93,7 +93,7 @@ export default function CompareDrawer() {
             <button
               onClick={handleCompare}
               disabled={compareList.length < 2}
-              className="bg-white text-primary px-6 py-3 font-headline font-black text-xs uppercase tracking-[0.15em] flex items-center gap-2 hover:bg-tertiary-fixed transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="bg-white text-primary px-6 py-3 font-headline font-black text-xs uppercase tracking-[0.15em] flex items-center gap-2 hover:bg-primary-dark hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {t('compare.drawer.compareNow')}
               <span className="material-symbols-outlined text-sm">compare_arrows</span>
