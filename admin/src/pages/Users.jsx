@@ -195,18 +195,15 @@ export default function Users() {
       {/* Create User Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="bg-surface-container-lowest border border-surface-variant w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="bg-surface-container-lowest border border-surface-variant w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
             <form onSubmit={handleSave}>
-              <div className="flex items-center justify-between border-b border-surface-variant bg-surface-container-low px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-variant bg-surface-container-low px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
                 <h3 className="admin-modal-title text-on-surface uppercase">
                   {t('users.modal.title')}<span className="text-on-surface">.</span>
                 </h3>
                 <button type="button" onClick={() => setIsModalOpen(false)} className="text-secondary hover:text-primary transition-colors"><span className="material-symbols-outlined">close</span></button>
               </div>
-              <div className="space-y-5 p-4 sm:p-6 lg:p-8">
-                <p className="admin-card-desc text-secondary">
-                  <span className="text-red-500">*</span> {t('users.modal.required_note')}
-                </p>
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-6 lg:p-8">
                 {/* Name */}
                 <div>
                   <label className="admin-form-label text-secondary block mb-2">
@@ -279,39 +276,37 @@ export default function Users() {
                 </div>
 
                 {/* Phone & WhatsApp */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="admin-form-label text-secondary block mb-2">{t('users.modal.phone_label')}</label>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      dir="ltr"
-                      className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-primary"
-                      value={formData.phone_number}
-                      onChange={handlePhoneChange('phone_number')}
-                      placeholder={t('users.modal.phone_placeholder')}
-                      disabled={isSaving}
-                    />
-                    {phoneErrors.phone_number && <p className="mt-1 admin-card-desc text-red-500">{phoneErrors.phone_number}</p>}
-                  </div>
-                  <div>
-                    <label className="admin-form-label text-secondary block mb-2">{t('users.modal.whatsapp_label')}</label>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      dir="ltr"
-                      className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-primary"
-                      value={formData.whatsapp_number}
-                      onChange={handlePhoneChange('whatsapp_number')}
-                      placeholder={t('users.modal.whatsapp_placeholder')}
-                      disabled={isSaving}
-                    />
-                    {phoneErrors.whatsapp_number && <p className="mt-1 admin-card-desc text-red-500">{phoneErrors.whatsapp_number}</p>}
-                  </div>
+                <div>
+                  <label className="admin-form-label text-secondary block mb-2">{t('users.modal.phone_label')}</label>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-primary"
+                    value={formData.phone_number}
+                    onChange={handlePhoneChange('phone_number')}
+                    placeholder={t('users.modal.phone_placeholder')}
+                    disabled={isSaving}
+                  />
+                  {phoneErrors.phone_number && <p className="mt-1 admin-card-desc text-red-500">{phoneErrors.phone_number}</p>}
+                </div>
+                <div>
+                  <label className="admin-form-label text-secondary block mb-2">{t('users.modal.whatsapp_label')}</label>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-primary"
+                    value={formData.whatsapp_number}
+                    onChange={handlePhoneChange('whatsapp_number')}
+                    placeholder={t('users.modal.whatsapp_placeholder')}
+                    disabled={isSaving}
+                  />
+                  {phoneErrors.whatsapp_number && <p className="mt-1 admin-card-desc text-red-500">{phoneErrors.whatsapp_number}</p>}
                 </div>
 
                 {/* Company Name */}
-                <div>
+                <div className="sm:col-span-2">
                   <label className="admin-form-label text-secondary block mb-2">{t('users.modal.company_label')}</label>
                   <input
                     className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-primary"
@@ -323,7 +318,7 @@ export default function Users() {
                   />
                 </div>
               </div>
-              <div className="flex flex-col-reverse gap-3 border-t border-surface-variant bg-surface-container-low px-4 py-4 sm:flex-row sm:justify-end sm:gap-4 sm:px-6 lg:px-8 lg:py-6">
+              <div className="sticky bottom-0 z-10 flex flex-col-reverse gap-3 border-t border-surface-variant bg-surface-container-low px-4 py-4 sm:flex-row sm:justify-end sm:gap-4 sm:px-6 lg:px-8 lg:py-6">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="admin-card-label uppercase text-secondary px-6 hover:text-primary disabled:opacity-50" disabled={isSaving}>{t('common.cancel')}</button>
                 <Button type="submit" variant="primary" disabled={isSaving} className="w-full sm:w-auto">
                   {isSaving ? t('common.saving') : t('users.modal.submit')}
