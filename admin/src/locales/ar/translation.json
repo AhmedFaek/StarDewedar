@@ -16,7 +16,9 @@
     "confirm_delete": "هل أنت متأكد من الحذف؟",
     "no_data": "لا توجد بيانات.",
     "error": "حدث خطأ ما",
-    "success": "تمت العملية بنجاح"
+    "success": "تمت العملية بنجاح",
+    "administrator": "مسؤول النظام",
+    "user": "مستخدم"
   },
   "access_denied": {
     "title": "الوصول مرفوض",
@@ -53,9 +55,9 @@
 
   "login": {
     "title": "تسجيل دخول المشرف",
-    "subtitle": "تفويض النظام",
+    "subtitle": "دخول المشرف",
     "email_label": "البريد الإلكتروني",
-    "email_placeholder": "admin@system.com",
+    "email_placeholder": "name@company.com",
     "password_label": "كلمة المرور",
     "password_placeholder": "••••••••",
     "show_password": "إظهار كلمة المرور",
@@ -66,7 +68,7 @@
 
   "dashboard": {
     "title": "نظرة عامة على العمليات",
-    "subtitle": "ملخص فوري لعمليات المتجر والطلبات وأداء الموقع الإلكتروني",
+    "subtitle": "نظرة عامة على المنتجات وطلبات العملاء وأداء الموقع الإلكتروني",
     "section_requests": "الطلبات والاستفسارات قيد المراجعة",
     "section_requests_desc": "إجراءات العملاء التي تتطلب المراجعة والرد السريع",
     "section_overview": "الكتالوج والعمليات",
@@ -121,7 +123,7 @@
 
   "products": {
     "title": "المنتجات",
-    "subtitle": "مخزون النظام",
+    "subtitle": "كتالوج المنتجات",
     "add_button": "إضافة منتج",
     "no_products": "لا توجد منتجات",
     "loading": "جارِ تحميل المنتجات...",
@@ -139,15 +141,15 @@
       "actions": "الإجراءات"
     },
     "modal": {
-      "add_title": "إدخال جديد",
+      "add_title": "إضافة منتج",
       "edit_title": "تعديل المنتج",
       "name_label": "اسم المنتج",
-      "name_placeholder": "مثال: مكوّن أساسي X1",
+      "name_placeholder": "مثال: لوحة توزيع جهد منخفض",
       "price_label": "سعر الوحدة (ج.م)",
-      "category_label": "التصنيف",
-      "category_placeholder": "اختر التصنيف",
+      "category_label": "الفئة",
+      "category_placeholder": "اختر الفئة",
       "description_label": "الوصف الفني",
-      "description_placeholder": "أدخل تفاصيل شاملة للمنتج...",
+      "description_placeholder": "اشرح وظيفة المنتج ومواصفاته الفنية واستخداماته.",
       "assets_label": "المستندات والملفات",
       "catalog_label": "رفع الكتالوج (PDF)",
       "catalog_limits": "PDF فقط؛ ملف واحد بحد أقصى 10 ميجابايت. إجمالي ملفات المنتج: 60 ميجابايت.",
@@ -157,13 +159,13 @@
       "images_selected": "{{count}} صورة مختارة",
       "saved_images_title": "صور المنتج المحفوظة",
       "no_saved_images": "لا توجد صور محفوظة لهذا المنتج.",
-      "submit": "حفظ في النظام"
+      "submit": "حفظ المنتج"
     }
   },
 
   "categories": {
     "title": "التصنيفات",
-    "subtitle": "مخزون النظام",
+    "subtitle": "تصنيفات المنتجات والمشاريع",
     "add_button": "إضافة تصنيف",
     "no_categories": "لا توجد تصنيفات",
     "loading": "جارِ تحميل التصنيفات...",
@@ -178,24 +180,24 @@
       "actions": "الإجراءات"
     },
     "modal": {
-      "add_title": "تصنيف جديد",
+      "add_title": "إضافة تصنيف",
       "edit_title": "تعديل التصنيف",
       "name_label": "اسم التصنيف",
       "name_placeholder": "مثال: جهد عالي",
-      "type_label": "نوع التشغيل",
+      "type_label": "ينطبق على",
       "type_product": "منتج",
       "type_project": "مشروع",
-      "audit_label": "سجل النظام",
-      "ref_id": "الرقم المرجعي",
+      "audit_label": "تفاصيل السجل",
+      "ref_id": "معرّف التصنيف",
       "created": "تاريخ الإنشاء",
       "submit_add": "إضافة تصنيف",
-      "submit_edit": "تحديث النظام"
+      "submit_edit": "تحديث التصنيف"
     }
   },
 
   "projects": {
     "title": "المشاريع",
-    "subtitle": "دورة حياة العمليات",
+    "subtitle": "محفظة المشاريع",
     "add_button": "مشروع جديد",
     "no_projects": "لا توجد مشاريع",
     "delete_confirm": "هل أنت متأكد من حذف هذا المشروع؟",
@@ -215,10 +217,11 @@
       "timeline_to": "إلى"
     },
     "modal": {
-      "add_title": "بدء مشروع",
+      "add_title": "إضافة مشروع",
       "edit_title": "تعديل المشروع",
       "title_label": "عنوان المشروع",
       "client_label": "اسم العميل",
+      "client_placeholder": "أدخل اسم العميل",
       "location_label": "الموقع / المنشأة",
       "category_label": "التصنيف",
       "category_placeholder": "اختر التصنيف",
@@ -233,15 +236,15 @@
       "saved_images_title": "معرض صور المشروع المحفوظة",
       "no_saved_images": "لا توجد صور محفوظة لهذا المشروع.",
       "description_label": "وصف المشروع",
-      "description_placeholder": "الوصف",
-      "submit": "حفظ بيانات المشروع",
+      "description_placeholder": "اشرح نطاق المشروع والأنظمة الكهربائية والأعمال المنفذة.",
+      "submit": "حفظ المشروع",
       "discard": "تجاهل"
     }
   },
 
   "quotes": {
     "title": "طلبات الأسعار",
-    "subtitle": "المبيعات",
+    "subtitle": "استفسارات العملاء",
     "no_quotes": "لا توجد طلبات أسعار.",
     "table": {
       "requester": "مقدم الطلب",
@@ -266,7 +269,7 @@
       "status_label": "إدارة الحالة",
       "saving": "جارِ الحفظ...",
       "product_label": "المنتج المطلوب",
-      "product_default": "وحدة من الكتالوج",
+      "product_default": "لم يتم تحديد منتج",
       "product_ref": "مرجع",
       "specs_label": "المواصفات التفصيلية",
       "file_label": "مستند مرفق",
@@ -359,7 +362,7 @@
     "delete_confirm": "هل أنت متأكد من حذف هذا المستخدم؟",
     "role_admin": "مشرف",
     "role_super_admin": "مشرف عام",
-    "role_catalog_manager": "مدير الكتالوج",
+    "role_catalog_manager": "مسؤول المنتجات",
     "role_sales_support_manager": "مدير المبيعات والدعم",
     "role_customer": "عميل",
     "table": {
@@ -375,7 +378,7 @@
       "title": "إنشاء مستخدم جديد",
       "required_note": "حقل مطلوب",
       "name_label": "الاسم الكامل",
-      "name_placeholder": "مثال: أحمد محمد",
+      "name_placeholder": "مثال: أحمد خالد",
       "email_label": "البريد الإلكتروني",
       "email_placeholder": "مثال: user@company.com",
       "password_label": "كلمة المرور",
@@ -383,11 +386,11 @@
       "password_hint": "يجب أن تحتوي على حرف كبير وصغير ورقم",
       "role_label": "دور المستخدم",
       "phone_label": "رقم الهاتف",
-      "phone_placeholder": "01287879794 / +201287879794",
+      "phone_placeholder": "01X XXXX XXXX / +201XXXXXXXXX",
       "whatsapp_label": "رقم الواتساب",
-      "whatsapp_placeholder": "01287879794 / +201287879794",
+      "whatsapp_placeholder": "01X XXXX XXXX / +201XXXXXXXXX",
       "company_label": "اسم الشركة",
-      "company_placeholder": "مثال: شركة ستار ديودار",
+      "company_placeholder": "أدخل اسم الشركة أو المؤسسة",
       "submit": "إنشاء المستخدم"
     }
   },

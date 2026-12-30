@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Button, PasswordInput } from '../components'
 import { API_BASE_URL, HTTP_STATUS } from '../utils/constants'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -55,10 +57,10 @@ export default function LoginPage() {
         {/* Header Block */}
         <div className="bg-primary-fixed p-8 text-on-surface border-b border-outline-variant/40">
           <span className="admin-meta-text uppercase text-secondary block mb-2">
-            System Authorization
+            {t('login.subtitle')}
           </span>
           <h1 className="admin-page-title text-on-surface">
-            ADMIN LOGIN<span className="text-primary">.</span>
+            {t('login.title')}<span className="text-primary">.</span>
           </h1>
         </div>
 
@@ -73,7 +75,7 @@ export default function LoginPage() {
 
           <div>
             <label className="admin-form-label text-secondary block mb-2">
-              Access Email
+              {t('login.email_label')}
             </label>
             <input 
               type="email" 
@@ -82,13 +84,13 @@ export default function LoginPage() {
               className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary admin-input-text font-medium focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@system.com"
+              placeholder={t('login.email_placeholder')}
             />
           </div>
 
           <div>
             <label className="admin-form-label text-secondary block mb-2">
-              Password
+              {t('login.password_label')}
             </label>
             <PasswordInput
               autoComplete="current-password"
@@ -97,7 +99,7 @@ export default function LoginPage() {
               className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 text-primary admin-input-text font-mono focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={t('login.password_placeholder')}
             />
           </div>
 
@@ -107,7 +109,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full py-3.5 text-xs font-semibold tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'LOGGING IN...' : 'LOGIN'}
+            {loading ? t('login.submitting') : t('login.submit')}
           </Button>
 
         </form>

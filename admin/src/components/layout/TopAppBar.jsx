@@ -6,9 +6,9 @@ export const TopAppBar = ({ onMenuClick }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === 'ar'
   
-  // Translated role label (e.g. "catalog_manager" -> "Catalog Manager" / "مدير الكتالوج")
+  // Translated role label (e.g. "catalog_manager" -> "Product Manager" / "مسؤول المنتجات")
   const formatRole = (role) => {
-    if (!role) return 'User'
+    if (!role) return t('common.user')
     const key = `users.role_${role}`
     if (i18n.exists(key)) return t(key)
     return role
@@ -42,15 +42,13 @@ export const TopAppBar = ({ onMenuClick }) => {
         <div className="flex items-center gap-3">
           <div className={`${isAr ? 'text-left' : 'text-right'} hidden sm:block`}>
             <p className="admin-meta-text uppercase text-primary">
-              {formatRole(user?.role || 'User')}
+              {formatRole(user?.role)}
             </p>
-            <p className="admin-meta-sub text-secondary">{user?.name || 'Admin User'}</p>
+            <p className="admin-meta-sub text-secondary">{user?.name || t('common.administrator')}</p>
           </div>
-          <img
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGgleX9zhqLHe1SAlaaP8fglgejG4GyTrBw5itgV1dJLNHCgGZMKi7sa4JBYaGjOD-KjrB053Qpd70gi_cDIFhxeUr_mO0BXO8jkvvVu9f8iW5PgJ7Hnb6OueGZnm8RA2BoTMjCQpiF8HtTb3oteKbxg_I-LCu98-zAnTHYmxMDN1iLIcvI_kJ9Sr2hlys7JWf37vNlKBbvONsQLkNUngVOVH8uXQMSx4kiT6Z6jehOUe_DkyJlA2QtF88ZpJlA7H9yHafyTKqjKx-"
-            alt="Admin Profile"
-            className="h-10 w-10 object-cover border border-primary"
-          />
+          <div aria-hidden="true" className="flex h-10 w-10 items-center justify-center border border-primary bg-surface-container-low text-primary">
+            <span className="material-symbols-outlined">person</span>
+          </div>
         </div>
       </div>
     </header>

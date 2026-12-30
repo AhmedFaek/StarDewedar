@@ -206,15 +206,15 @@ export default function Projects() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">Title (EN)</label>
-                    <input name="title_en" className="w-full border border-surface-variant px-4 py-3 admin-input-text uppercase font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_en} placeholder="e.g. Solar Power Integration" required />
+                    <input name="title_en" className="w-full border border-surface-variant px-4 py-3 admin-input-text uppercase font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_en} placeholder="e.g. Power distribution upgrade" required />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">العنوان (AR)</label>
-                    <input name="title_ar" className="w-full border border-surface-variant px-4 py-3 admin-input-text font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_ar} placeholder="مثال: دمج الطاقة الشمسية" required />
+                    <input name="title_ar" className="w-full border border-surface-variant px-4 py-3 admin-input-text font-medium focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.title_ar} placeholder="مثال: تطوير شبكة توزيع الكهرباء" required />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">{t('projects.modal.client_label')}</label>
-                    <input name="client_name" className="w-full border border-surface-variant px-4 py-3 admin-input-text focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.client_name} placeholder="e.g. GreenTech Industries" />
+                    <input name="client_name" className="w-full border border-surface-variant px-4 py-3 admin-input-text focus:outline-none focus:border-tertiary bg-surface-container-low" defaultValue={selectedProject?.client_name} placeholder={t('projects.modal.client_placeholder')} />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">Category</label>
@@ -294,11 +294,11 @@ export default function Projects() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">Description (EN)</label>
-                    <textarea name="description_en" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_en} placeholder="Project description in English" />
+                    <textarea name="description_en" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_en} placeholder="Describe the project scope, electrical systems, and completed work." />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary mb-1 block">الوصف (AR)</label>
-                    <textarea name="description_ar" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_ar} placeholder="وصف المشروع بالعربية" />
+                    <textarea name="description_ar" rows="4" className="w-full border border-surface-variant px-4 py-3 admin-input-text bg-surface-container-low" defaultValue={selectedProject?.description_ar} placeholder="اشرح نطاق المشروع والأنظمة الكهربائية والأعمال المنفذة." />
                   </div>
                 </div>
               </div>

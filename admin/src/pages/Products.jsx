@@ -213,11 +213,11 @@ export default function ProductsPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
                     <label className="admin-form-label text-tertiary block mb-2">Name (EN)</label>
-                    <input className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-tertiary uppercase" value={formData.name_en} onChange={(e) => setFormData({ ...formData, name_en: e.target.value })} placeholder="Product name in English" required disabled={isSaving} />
+                    <input className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-tertiary uppercase" value={formData.name_en} onChange={(e) => setFormData({ ...formData, name_en: e.target.value })} placeholder="e.g. Low-voltage distribution panel" required disabled={isSaving} />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary block mb-2">الاسم (AR)</label>
-                    <input className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-tertiary" value={formData.name_ar} onChange={(e) => setFormData({ ...formData, name_ar: e.target.value })} placeholder="اسم المنتج بالعربية" required disabled={isSaving} />
+                    <input className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface font-medium placeholder:text-secondary focus:outline-none focus:border-tertiary" value={formData.name_ar} onChange={(e) => setFormData({ ...formData, name_ar: e.target.value })} placeholder="مثال: لوحة توزيع جهد منخفض" required disabled={isSaving} />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary block mb-2">{t('products.modal.price_label')}</label>
@@ -236,11 +236,11 @@ export default function ProductsPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                   <div>
                     <label className="admin-form-label text-tertiary block mb-2">Description (EN)</label>
-                    <textarea className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-tertiary resize-none" value={formData.description_en} onChange={(e) => setFormData({ ...formData, description_en: e.target.value })} placeholder="Product description in English" rows="3" disabled={isSaving} />
+                    <textarea className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-tertiary resize-none" value={formData.description_en} onChange={(e) => setFormData({ ...formData, description_en: e.target.value })} placeholder="Describe the product's function, specifications, and typical application." rows="3" disabled={isSaving} />
                   </div>
                   <div>
                     <label className="admin-form-label text-tertiary block mb-2">الوصف (AR)</label>
-                    <textarea className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-tertiary resize-none" value={formData.description_ar} onChange={(e) => setFormData({ ...formData, description_ar: e.target.value })} placeholder="وصف المنتج بالعربية" rows="3" disabled={isSaving} />
+                    <textarea className="w-full bg-surface-container-low border border-surface-variant px-4 py-3 admin-input-text text-on-surface placeholder:text-secondary focus:outline-none focus:border-tertiary resize-none" value={formData.description_ar} onChange={(e) => setFormData({ ...formData, description_ar: e.target.value })} placeholder="اشرح وظيفة المنتج ومواصفاته الفنية واستخداماته." rows="3" disabled={isSaving} />
                   </div>
                 </div>
                 {selectedProduct?.id ? (
