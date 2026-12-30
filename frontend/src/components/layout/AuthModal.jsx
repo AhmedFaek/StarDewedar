@@ -868,7 +868,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultTab =
                         value={regData.phone_number}
                         onChange={handleRegistrationPhoneChange('phone_number')}
                         className="auth-input"
-                        placeholder="01287879794 / +201287879794"
+                        placeholder="01X XXXX XXXX / +201XXXXXXXXX"
                       />
                       {phoneErrors.phone_number && <p className="mt-1 text-[11px] text-red-500">{phoneErrors.phone_number}</p>}
                     </div>
@@ -898,7 +898,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultTab =
                           onChange={handleRegistrationPhoneChange('whatsapp_number')}
                           className="auth-input"
                           style={{ paddingLeft: '34px' }}
-                          placeholder="01287879794 / +201287879794"
+                          placeholder="01X XXXX XXXX / +201XXXXXXXXX"
                         />
                       </div>
                       {phoneErrors.whatsapp_number && <p className="mt-1 text-[11px] text-red-500">{phoneErrors.whatsapp_number}</p>}

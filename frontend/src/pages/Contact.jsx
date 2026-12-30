@@ -255,15 +255,15 @@ export default function Contact() {
                     <input ref={honeypotRef} type="text" name="sdc_ref" tabIndex={-1} autoComplete="off" />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <InputField label={t('contact.firstName')} name="first_name" placeholder="AHMED" value={formData.first_name} onChange={handleInputChange} required error={errors.first_name} />
-                    <InputField label={t('contact.lastName')} name="last_name" placeholder="KHALED" value={formData.last_name} onChange={handleInputChange} required error={errors.last_name} />
+                    <InputField label={t('contact.firstName')} name="first_name" placeholder={t('contact.firstNamePlaceholder')} value={formData.first_name} onChange={handleInputChange} required error={errors.first_name} />
+                    <InputField label={t('contact.lastName')} name="last_name" placeholder={t('contact.lastNamePlaceholder')} value={formData.last_name} onChange={handleInputChange} required error={errors.last_name} />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                      <InputField label={t('contact.workEmail')} name="email" type="email" placeholder="NAME@ENTERPRISE.COM" value={formData.email} onChange={handleInputChange} required error={errors.email} />
+                      <InputField label={t('contact.workEmail')} name="email" type="email" placeholder={t('contact.workEmailPlaceholder')} value={formData.email} onChange={handleInputChange} required error={errors.email} />
                       <EmailSuggestion email={formData.email} onSelect={applyEmailSuggestion} />
                     </div>
-                    <InputField label={t('contact.phoneNumber')} name="phone_number" type="tel" inputMode="tel" dir="ltr" placeholder="01287879794 / +201287879794" value={formData.phone_number} onChange={handlePhoneChange} required error={errors.phone_number} />
+                    <InputField label={t('contact.phoneNumber')} name="phone_number" type="tel" inputMode="tel" dir="ltr" placeholder="01X XXXX XXXX / +201XXXXXXXXX" value={formData.phone_number} onChange={handlePhoneChange} required error={errors.phone_number} />
                   </div>
                   <InputField
                     label={(
@@ -278,7 +278,7 @@ export default function Contact() {
                     type="tel"
                     inputMode="tel"
                     dir="ltr"
-                    placeholder="01287879794 / +201287879794"
+                    placeholder="01X XXXX XXXX / +201XXXXXXXXX"
                     value={formData.whatsapp_number}
                     onChange={handlePhoneChange}
                     error={errors.whatsapp_number}

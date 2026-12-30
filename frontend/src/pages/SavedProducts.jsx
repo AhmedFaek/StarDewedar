@@ -136,7 +136,7 @@ export default function SavedProducts() {
                     {/* Image */}
                     <div className="aspect-[4/3] overflow-hidden bg-surface-container-high relative">
                       <img
-                        src={product.images?.[0]?.image_url || 'https://via.placeholder.com/400x300'}
+                        src={product.images?.[0]?.image_url || '/images/products_hero.webp'}
                         alt={name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />

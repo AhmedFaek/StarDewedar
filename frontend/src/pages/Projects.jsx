@@ -271,7 +271,7 @@ export default function Projects() {
                       className="h-full w-full object-cover grayscale-[0.2] transition-all duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
                       loading="lazy"
                       alt={title}
-                      src={project.images?.[0]?.image_url || 'https://via.placeholder.com/800x450'}
+                      src={project.images?.[0]?.image_url || '/images/projects_hero.webp'}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-deep-blue via-deep-blue/30 to-transparent opacity-90"></div>
                     <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">

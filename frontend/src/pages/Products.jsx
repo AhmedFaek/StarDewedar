@@ -287,7 +287,7 @@ export default function Products() {
                   {filteredProducts.map((product) => (
                     <div key={product.id} className="group bg-surface-container-lowest border border-outline-variant/15 flex flex-col">
                       <div className="aspect-[4/3] overflow-hidden bg-surface-container-high relative">
-                        <img alt={lang === 'ar' ? product.name_ar : product.name_en} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src={product.images?.[0]?.image_url || 'https://via.placeholder.com/400x300'} />
+                        <img alt={lang === 'ar' ? product.name_ar : product.name_en} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src={product.images?.[0]?.image_url || '/images/products_hero.webp'} />
                         <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                           <FavouriteButton productId={product.id} size="sm" />
                         </div>

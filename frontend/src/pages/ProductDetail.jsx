@@ -203,7 +203,7 @@ export default function ProductDetail() {
               <img
                 alt={name}
                 className="w-full h-full object-contain select-none"
-                src={activeImage || 'https://via.placeholder.com/800x500'}
+                src={activeImage || '/images/products_hero.webp'}
               />
               {showMagnifier && (
                 <div
@@ -357,7 +357,7 @@ export default function ProductDetail() {
                 >
                   <div className="aspect-[4/3] bg-slate-50 overflow-hidden mb-4 p-4 flex items-center justify-center">
                     <img
-                      src={item.images?.[0]?.image_url || 'https://via.placeholder.com/400x300'}
+                      src={item.images?.[0]?.image_url || '/images/products_hero.webp'}
                       alt={lang === 'ar' ? item.name_ar : item.name_en}
                       loading="lazy"
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"

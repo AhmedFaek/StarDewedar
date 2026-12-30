@@ -501,7 +501,7 @@ export default function QuoteForm({
                     id="quote-first-name"
                     label={t('requestQuote.firstName')}
                     name="first_name"
-                    placeholder="Ahmed"
+                    placeholder={t('requestQuote.firstNamePlaceholder')}
                     value={formData.first_name}
                     onChange={handleInputChange}
                     onBlur={handleFieldBlur('first_name')}
@@ -514,7 +514,7 @@ export default function QuoteForm({
                     id="quote-last-name"
                     label={t('requestQuote.lastName')}
                     name="last_name"
-                    placeholder="Khaled"
+                    placeholder={t('requestQuote.lastNamePlaceholder')}
                     value={formData.last_name}
                     onChange={handleInputChange}
                     onBlur={handleFieldBlur('last_name')}
@@ -552,7 +552,7 @@ export default function QuoteForm({
                       name="email"
                       type="email"
                       dir="ltr"
-                      placeholder="a.khaled@company.com"
+                      placeholder={t('requestQuote.workEmailPlaceholder')}
                       value={formData.email}
                       onChange={handleInputChange}
                       onBlur={handleFieldBlur('email')}

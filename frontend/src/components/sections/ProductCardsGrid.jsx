@@ -104,7 +104,7 @@ export default function ProductCardsGrid() {
                 <div className="h-44 sm:h-48 md:h-52 bg-white flex items-center justify-center p-3 sm:p-4 overflow-hidden border-b border-slate-100/60">
                   <img
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                    src={product.images?.[0]?.image_url || 'https://via.placeholder.com/400x300'}
+                    src={product.images?.[0]?.image_url || '/images/products_hero.webp'}
                     alt={name}
                     loading="lazy"
                   />

@@ -562,7 +562,7 @@ export default function VisitFormSection({
                   <InputField
                     id="visit-name"
                     label={t('requestBOQ.fullName')}
-                    placeholder="Ahmed Khaled"
+                    placeholder={t('requestVisit.fullNamePlaceholder')}
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
@@ -659,7 +659,7 @@ export default function VisitFormSection({
                     <InputField
                       id="visit-address"
                       label={t('requestVisit.physicalAddress')}
-                      placeholder="10th of Ramadan Industrial Zone, Plot 14"
+                      placeholder={t('requestVisit.physicalAddressPlaceholder')}
                       name="address"
                       value={formData.address}
                       onChange={handleChange}

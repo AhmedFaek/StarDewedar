@@ -84,7 +84,7 @@ export default function ProjectShowcase() {
               >
                 <img 
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" 
-                    src={project.images?.[0]?.image_url || 'https://via.placeholder.com/800x600'} 
+                    src={project.images?.[0]?.image_url || '/images/projects_hero.webp'}
                     alt={title}
                     loading="lazy"
                 />

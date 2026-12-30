@@ -529,7 +529,7 @@ export default function BOQFormSection({
                     id="boq-full-name"
                     label={t('requestBOQ.fullName')}
                     name="name"
-                    placeholder="Ahmed Khaled"
+                    placeholder={t('requestBOQ.fullNamePlaceholder')}
                     value={formData.name}
                     onChange={handleChange}
                     onBlur={handleFieldBlur('name')}
@@ -542,7 +542,7 @@ export default function BOQFormSection({
                     id="boq-company-name"
                     label={t('requestBOQ.companyName')}
                     name="company_name"
-                    placeholder="Delta Industrial Contracting"
+                    placeholder={t('requestBOQ.companyNamePlaceholder')}
                     value={formData.company_name}
                     onChange={handleChange}
                     onBlur={handleFieldBlur('company_name')}
@@ -607,7 +607,7 @@ export default function BOQFormSection({
                     id="boq-project-name"
                     label={t('requestBOQ.projectName')}
                     name="project_name"
-                    placeholder="6th of October Substation Expansion"
+                    placeholder={t('requestBOQ.projectNamePlaceholder')}
                     value={formData.project_name}
                     onChange={handleChange}
                     onBlur={handleFieldBlur('project_name')}
@@ -619,7 +619,7 @@ export default function BOQFormSection({
                     id="boq-project-location"
                     label={t('requestBOQ.projectLocation')}
                     name="project_location"
-                    placeholder="10th of Ramadan City, Egypt"
+                    placeholder={t('requestBOQ.projectLocationPlaceholder')}
                     value={formData.project_location}
                     onChange={handleChange}
                     onBlur={handleFieldBlur('project_location')}
